@@ -1,3 +1,10 @@
-import type { FastifyServerOptions } from 'fastify'
+import type { AuthService } from '@/plugins/auth/services/auth.service'
+import type { FastifyBaseLogger, FastifyServerOptions } from 'fastify'
 
-export type CreateAppOptions = FastifyServerOptions
+export type ServiceFactories = {
+  auth: (logger: FastifyBaseLogger) => AuthService
+}
+
+export type CreateAppOptions = FastifyServerOptions & {
+  services?: Partial<ServiceFactories>
+}

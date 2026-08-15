@@ -1,0 +1,141 @@
+import { createApp } from '@/app'
+import { CrmType } from '@craftyverse/types'
+import type { FastifyInstance } from 'fastify'
+import { LoginRouteOptions, LoginSchema } from './login.controller'
+
+const user = {
+  id: 'user-id',
+  auth0UserId: 'auth0|123',
+  email: 'admin@test.io',
+  firstName: 'Admin',
+  lastName: 'User',
+  status: 'verified' as const,
+  otpHash: null,
+  otpHashExpiration: null,
+  otpAttempts: 0,
+  otpLastSentAt: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  deletedAt: null,
+  role: 'platform-admin' as const,
+}
+
+describe('LoginSchema', () => {
+  it('defines the CRM login route schema', () => {
+    expect(LoginSchema).toEqual({
+      description: 'Login user',
+      tags: ['auth'],
+      body: CrmType.auth.LoginRequestSchema,
+      response: {
+        200: CrmType.auth.LoginReplySchema,
+      },
+    })
+  })
+
+  it('allows unauthenticated access', () => {
+    expect(LoginRouteOptions.config.requiresAccessToken).toBe(false)
+  })
+})
+
+describe('POST /auth/login', () => {
+  let app: FastifyInstance
+  const login = vi.fn()
+  const verifyAccessToken = vi.fn()
+  const auth = vi.fn().mockReturnValue({ login, verifyAccessToken })
+
+  beforeAll(async () => {
+    app = await createApp({
+      logger: false,
+      services: { auth: auth as never },
+    })
+  })
+
+  beforeEach(() => vi.clearAllMocks())
+  afterAll(async () => app.close())
+
+  it('returns the CRM user and role and sets an HTTP-only access-token cookie', async () => {
+    login.mockResolvedValue({
+      accessToken: 'access-token',
+      idToken: 'id-token',
+      refreshToken: 'refresh-token',
+      user,
+    })
+    verifyAccessToken.mockResolvedValue({ exp: Math.floor(Date.now() / 1000) + 300, sub: 'auth0|123' })
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      payload: { email: 'admin@test.io', password: 'test-password' },
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.json()).toEqual({
+      accessToken: 'access-token',
+      idToken: 'id-token',
+      refreshToken: 'refresh-token',
+      user,
+      role: 'platform-admin',
+    })
+    expect(login).toHaveBeenCalledWith({ email: 'admin@test.io', password: 'test-password' })
+    expect(verifyAccessToken).toHaveBeenCalledWith('access-token')
+    expect(response.headers['set-cookie']).toContain('access_token=access-token')
+    expect(response.headers['set-cookie']).toContain('Max-Age=')
+    expect(response.headers['set-cookie']).toContain('HttpOnly')
+  })
+
+  it('sets a session cookie when the access token has no expiry claim', async () => {
+    login.mockResolvedValue({ accessToken: 'access-token', user })
+    verifyAccessToken.mockResolvedValue({ sub: 'auth0|123' })
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      payload: { email: 'admin@test.io', password: 'test-password' },
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.headers['set-cookie']).toContain('access_token=access-token')
+    expect(response.headers['set-cookie']).not.toContain('Max-Age')
+  })
+
+  it('rejects users who are not platform administrators', async () => {
+    login.mockResolvedValue({
+      accessToken: 'access-token',
+      user: { ...user, role: 'teacher' },
+    })
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      payload: { email: 'teacher@test.io', password: 'test-password' },
+    })
+
+    expect(response.statusCode).toBe(401)
+    expect(response.json()).toEqual({ message: 'you are not authorised to login' })
+    expect(verifyAccessToken).not.toHaveBeenCalled()
+    expect(response.headers['set-cookie']).toBeUndefined()
+  })
+
+  it('returns a bad request when the Core API does not issue an access token', async () => {
+    login.mockResolvedValue({ idToken: 'id-token', user })
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      payload: { email: 'admin@test.io', password: 'test-password' },
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(response.json()).toEqual(expect.objectContaining({ message: 'access token was not issued' }))
+    expect(verifyAccessToken).not.toHaveBeenCalled()
+    expect(response.headers['set-cookie']).toBeUndefined()
+  })
+
+  it('rejects invalid request bodies before calling the auth service', async () => {
+    const response = await app.inject({ method: 'POST', url: '/auth/login', payload: {} })
+
+    expect(response.statusCode).toBe(400)
+    expect(auth).not.toHaveBeenCalled()
+    expect(login).not.toHaveBeenCalled()
+  })
+})

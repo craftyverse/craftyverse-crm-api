@@ -8,5 +8,13 @@ import { healthController } from './controllers/health.controller.ts'
  * @param app - Fastify instance receiving the health routes.
  */
 export default async function healthRoutes(app: FastifyInstance) {
-  app.get('/health', healthController)
+  app.get(
+    '/health',
+    {
+      config: {
+        requiresAccessToken: false,
+      },
+    },
+    healthController,
+  )
 }
