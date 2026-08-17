@@ -1,7 +1,6 @@
-import { coreApiHttpClient, httpClientErrorHandler } from '@/lib/http/client/http-client'
+import { sharedErrorHandler } from '@/lib/http/error/error-handler'
 import { registerAccessTokenHook } from '@/plugins/auth/hooks/require-access-token'
-import { createAuthService } from '@/plugins/auth/services/auth.service'
-import type { CreateAppOptions, ServiceFactories } from '@/types/app'
+import { resolveCreateAppOptions, type CreateAppOptions } from '@/types/app'
 import AutoLoad from '@fastify/autoload'
 import fastifyCookie from '@fastify/cookie'
 import cors from '@fastify/cors'
@@ -19,11 +18,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url))
  * @returns A configured Fastify application ready to listen or be injected in tests.
  */
 export const createApp = async (options: CreateAppOptions = {}) => {
-  const { services: serviceOverrides = {}, ...fastifyOptions } = options
-  const services: ServiceFactories = {
-    auth: (logger) => createAuthService(logger, coreApiHttpClient),
-    ...serviceOverrides,
-  }
+  const { fastifyOptions, services } = resolveCreateAppOptions(options)
 
   const app = fastify({
     bodyLimit: 2 * 1024 * 1024,
@@ -31,7 +26,7 @@ export const createApp = async (options: CreateAppOptions = {}) => {
     ...fastifyOptions,
   })
 
-  app.setErrorHandler(httpClientErrorHandler)
+  app.setErrorHandler(sharedErrorHandler)
 
   app.register(cors, {
     origin: true,

@@ -1,5 +1,4 @@
 import { config } from '@/config/env'
-import { getUpstreamMessage } from '@/lib/http/error/http-error'
 import axios, {
   type AxiosError,
   type AxiosInstance,
@@ -7,7 +6,6 @@ import axios, {
   type CreateAxiosDefaults,
   isAxiosError,
 } from 'axios'
-import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify'
 
 export type HttpClientOptions = {
   baseURL: string
@@ -45,27 +43,6 @@ export class HttpClientError extends Error {
     this.statusText = options.statusText
     this.url = options.url
   }
-}
-
-export const getHttpClientErrorResponse = (error: HttpClientError) => ({
-  body: {
-    message: getUpstreamMessage(error.data) ?? error.message,
-  },
-  statusCode: error.status ?? 500,
-})
-
-export const httpClientErrorHandler = (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
-  request.log.error(error)
-
-  if (error instanceof HttpClientError) {
-    const response = getHttpClientErrorResponse(error)
-
-    return reply.code(response.statusCode).send(response.body)
-  }
-
-  return reply.code(error.statusCode ?? 500).send({
-    message: error.message,
-  })
 }
 
 const buildHttpClientError = (error: AxiosError, client: AxiosInstance) => {
