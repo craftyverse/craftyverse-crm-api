@@ -2,7 +2,6 @@ import { coreApiHttpClient } from '@/lib/http/client/http-client'
 import { translateInstitutionError } from '@/plugins/institution/errors/institution.error'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
-import createHttpError from 'http-errors'
 
 export interface InstitutionServiceType {
   /**
@@ -40,6 +39,8 @@ export const createInstitutionService = (logger: FastifyBaseLogger) => {
       return response
     } catch (error) {
       if (error instanceof Error) {
+        const message = error.message
+        logger.error({ message })
         throw translateInstitutionError(error)
       }
 

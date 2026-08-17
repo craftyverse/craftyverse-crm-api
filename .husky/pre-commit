@@ -1,0 +1,3 @@
+pnpm run lint
+pnpm run code:format
+pnpm run test
