@@ -1,11 +1,11 @@
 import { createApp } from '@/app'
-import { CrmType } from '@craftyverse/types'
+import { HttpClientError } from '@/lib/http/client/http-client'
+import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
+import { CommonTypes, CrmType } from '@craftyverse/types'
+import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
 import createHttpError from 'http-errors'
-import {
-  CreateInstitutionRouteOptions,
-  CreateInstitutionSchema,
-} from './create-institution.controller'
+import { CreateInstitutionRouteOptions, CreateInstitutionSchema } from './create-institution.controller'
 
 const requestBody = {
   name: 'Craftyverse University',
@@ -27,6 +27,7 @@ describe('CreateInstitutionSchema', () => {
       tags: ['institution'],
       body: CrmType.institution.CreateInstitutionRequestSchema,
       response: {
+        ...ApiErrorResponseSchemas,
         200: CrmType.institution.CreateInstitutionResponseSchema,
       },
     })
@@ -91,7 +92,7 @@ describe('POST /institution', () => {
     })
 
     expect(response.statusCode).toBe(401)
-    expect(response.json()).toEqual({ message: 'Authentication required' })
+    expect(response.json()).toEqual({ code: 'UNAUTHORIZED', message: 'Authentication required' })
     expect(institution).not.toHaveBeenCalled()
     expect(createInstitution).not.toHaveBeenCalled()
   })
@@ -109,8 +110,18 @@ describe('POST /institution', () => {
     expect(createInstitution).not.toHaveBeenCalled()
   })
 
-  it('propagates service errors to the shared error handler', async () => {
-    createInstitution.mockRejectedValue(createHttpError.Conflict('The institution already exists'))
+  it('propagates upstream domain errors through the shared error handler', async () => {
+    createInstitution.mockRejectedValue(
+      new HttpClientError({
+        cause: createHttpError.Conflict('The institution already exists'),
+        data: {
+          code: 'INSTITUTION_DOMAIN_CONFLICT',
+          message: 'The institution already exists',
+        },
+        message: 'Core API request failed',
+        status: 409,
+      }),
+    )
 
     const response = await app.inject({
       method: 'POST',
@@ -120,7 +131,11 @@ describe('POST /institution', () => {
     })
 
     expect(response.statusCode).toBe(409)
-    expect(response.json()).toEqual({ message: 'The institution already exists' })
+    expect(response.json()).toEqual({
+      code: 'INSTITUTION_DOMAIN_CONFLICT',
+      message: 'The institution already exists',
+    })
+    expect(Value.Check(CommonTypes.ApiErrorSchema, response.json())).toBe(true)
     expect(createInstitution).toHaveBeenCalledWith(requestBody)
   })
 })

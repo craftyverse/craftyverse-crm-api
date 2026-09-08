@@ -1,6 +1,9 @@
 import { coreApiHttpClient } from '@/lib/http/client/http-client'
 import { createAuthService, type AuthService } from '@/plugins/auth/services/auth.service'
-import { createInstitutionService, type InstitutionService } from '@/plugins/institution/service/institution.service'
+import {
+  createInstitutionService,
+  type InstitutionService,
+} from '@/plugins/institution-onboarding/service/institution.service'
 import type { FastifyBaseLogger, FastifyServerOptions } from 'fastify'
 
 export type ServiceFactories = {

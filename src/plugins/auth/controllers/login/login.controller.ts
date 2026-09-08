@@ -1,3 +1,4 @@
+import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
 import { setAccessTokenCookie } from '@/plugins/auth/utils/auth-cookies/auth-cookie'
 import { CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
@@ -8,6 +9,7 @@ export const LoginSchema: RouteSchema = {
   tags: ['auth'],
   body: CrmType.auth.LoginRequestSchema,
   response: {
+    ...ApiErrorResponseSchemas,
     200: CrmType.auth.LoginReplySchema,
   },
 }
@@ -54,6 +56,5 @@ export const loginController = async (
     idToken: response.idToken,
     refreshToken: response.refreshToken,
     user: response.user,
-    role: response.user.role,
   })
 }

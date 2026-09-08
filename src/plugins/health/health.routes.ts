@@ -1,3 +1,4 @@
+import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
 import type { FastifyInstance } from 'fastify'
 
 import { healthController } from './controllers/health.controller.ts'
@@ -13,6 +14,9 @@ export default async function healthRoutes(app: FastifyInstance) {
     {
       config: {
         requiresAccessToken: false,
+      },
+      schema: {
+        response: ApiErrorResponseSchemas,
       },
     },
     healthController,

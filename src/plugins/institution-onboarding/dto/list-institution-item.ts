@@ -1,0 +1,25 @@
+import type { CommonTypes, CrmType } from '@craftyverse/types'
+
+export const transformInstitutionItem = (args: {
+  institution: CommonTypes.Institution
+  user?: CommonTypes.User
+  courseCount?: number
+  resourceCount?: number
+}): CrmType.institution.ListInstitutionItem => {
+  return {
+    id: args.institution.id,
+    name: args.institution.name,
+    type: args.institution.type,
+    ...(args.institution.brandImageAssetId !== undefined
+      ? { InstitutionImageAssetId: args.institution.brandImageAssetId }
+      : {}),
+    location: {
+      city: args.institution.location.city,
+      state: args.institution.location.state,
+    },
+    courseCount: args.courseCount ?? 0,
+    resourceCount: args.resourceCount ?? 0,
+    edititedAdmins: args.user ? [{ id: args.user.id }] : [],
+    status: args.institution.status,
+  }
+}
