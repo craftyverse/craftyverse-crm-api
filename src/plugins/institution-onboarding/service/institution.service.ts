@@ -1,5 +1,5 @@
 import { coreApiHttpClient } from '@/lib/http/client/http-client'
-import { translateInstitutionError } from '@/plugins/institution/errors/institution.error'
+import { createCoreApiRequest } from '@/lib/http/utils/core-api-request'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 
@@ -25,31 +25,37 @@ export interface InstitutionServiceType {
   createInstitution: (
     params: CoreTypes.institution.CreateInstitutionRequest,
   ) => Promise<CoreTypes.institution.CreateInstitutionReply>
+
+  listInstitution: (
+    query: CoreTypes.institution.ListInstitutionQueryString,
+  ) => Promise<CoreTypes.institution.ListInstitutionResponse>
 }
 
 export const createInstitutionService = (logger: FastifyBaseLogger) => {
+  const callCoreApi = createCoreApiRequest(logger)
+
   const createInstitution: InstitutionServiceType['createInstitution'] = async (
     request: CoreTypes.institution.CreateInstitutionRequest,
-  ) => {
-    try {
-      const response: CoreTypes.institution.CreateInstitutionReply = await coreApiHttpClient.post(
-        '/institution',
-        request,
-      )
-      return response
-    } catch (error) {
-      if (error instanceof Error) {
-        const message = error.message
-        logger.error({ message })
-        throw translateInstitutionError(error)
-      }
+  ) =>
+    callCoreApi(() =>
+      coreApiHttpClient.post<
+        CoreTypes.institution.CreateInstitutionRequest,
+        CoreTypes.institution.CreateInstitutionReply
+      >('/institution', request),
+    )
 
-      throw error
-    }
-  }
+  const listInstitution: InstitutionServiceType['listInstitution'] = async (
+    query: CoreTypes.institution.ListInstitutionQueryString,
+  ) =>
+    callCoreApi(() =>
+      coreApiHttpClient.get<CoreTypes.institution.ListInstitutionResponse>('/institution', {
+        params: query,
+      }),
+    )
 
   return {
     createInstitution,
+    listInstitution,
   }
 }
 

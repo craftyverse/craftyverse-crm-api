@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+.husky
+.npmrc
+.pnpm-store
+.vscode
+coverage
+dist
+logs
+node_modules
+*.log
+*.tsbuildinfo

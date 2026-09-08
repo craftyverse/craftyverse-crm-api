@@ -1,3 +1,4 @@
+import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
 import { CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
@@ -6,6 +7,7 @@ export const CreateInstitutionSchema: RouteSchema = {
   tags: ['institution'],
   body: CrmType.institution.CreateInstitutionRequestSchema,
   response: {
+    ...ApiErrorResponseSchemas,
     200: CrmType.institution.CreateInstitutionResponseSchema,
   },
 }

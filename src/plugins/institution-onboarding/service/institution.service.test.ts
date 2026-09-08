@@ -1,0 +1,113 @@
+import { coreApiHttpClient, HttpClientError } from '@/lib/http/client/http-client'
+import type { CoreTypes } from '@craftyverse/types'
+import { createInstitutionService } from './institution.service'
+
+const createRequest = {
+  name: 'Craftyverse University',
+  type: 'university',
+  location: {
+    city: 'Sydney',
+    state: 'NSW',
+    country: 'Australia',
+    timezone: 'Australia/Sydney',
+  },
+  website: 'https://craftyverse.test',
+  status: 'active',
+} satisfies CoreTypes.institution.CreateInstitutionRequest
+
+const institution = {
+  id: 'institution-id',
+  name: 'Craftyverse University',
+  type: 'university',
+  location: {
+    id: 'location-id',
+    city: 'Sydney',
+    state: 'NSW',
+    country: 'Australia',
+    timezone: 'Australia/Sydney',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    deletedAt: null,
+  },
+  website: 'https://craftyverse.test',
+  status: 'active',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  deletedAt: null,
+} satisfies CoreTypes.institution.CreateInstitutionReply
+
+const upstreamError = (status: number, data: object) =>
+  new HttpClientError({
+    cause: new Error('upstream failure'),
+    data,
+    message: 'Core API request failed',
+    status,
+  })
+
+describe('createInstitutionService', () => {
+  const logger = { error: vi.fn() }
+  const service = createInstitutionService(logger as never)
+
+  afterEach(() => vi.restoreAllMocks())
+
+  describe('createInstitution', () => {
+    it('creates an institution through the Core API and returns the response', async () => {
+      const post = vi.spyOn(coreApiHttpClient, 'post').mockResolvedValue(institution)
+
+      await expect(service.createInstitution(createRequest)).resolves.toEqual(institution)
+      expect(post).toHaveBeenCalledOnce()
+      expect(post).toHaveBeenCalledWith('/institution', createRequest)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it('logs and preserves expected Core API errors', async () => {
+      const error = upstreamError(409, {
+        code: 'INSTITUTION_DOMAIN_CONFLICT',
+        message: 'An institution already uses this domain',
+      })
+      vi.spyOn(coreApiHttpClient, 'post').mockRejectedValue(error)
+
+      await expect(service.createInstitution(createRequest)).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledOnce()
+      expect(logger.error).toHaveBeenCalledWith({ err: error }, 'Core API request failed')
+    })
+
+    it('rethrows non-Error failures without logging them', async () => {
+      const failure = { reason: 'unexpected failure' }
+      vi.spyOn(coreApiHttpClient, 'post').mockRejectedValue(failure)
+
+      await expect(service.createInstitution(createRequest)).rejects.toBe(failure)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('listInstitution', () => {
+    it('forwards query parameters to the Core API and returns its response', async () => {
+      const query = { page: 2, pageSize: 25 }
+      const response: CoreTypes.institution.ListInstitutionResponse = {
+        data: [institution],
+        pagination: {
+          page: 2,
+          pageSize: 25,
+          total: 1,
+          totalPages: 1,
+        },
+      }
+      const get = vi.spyOn(coreApiHttpClient, 'get').mockResolvedValue(response)
+
+      await expect(service.listInstitution(query)).resolves.toEqual(response)
+      expect(get).toHaveBeenCalledOnce()
+      expect(get).toHaveBeenCalledWith('/institution', { params: query })
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it('logs and preserves unexpected Core API errors', async () => {
+      const error = upstreamError(503, { message: 'Database unavailable' })
+      vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(error)
+
+      await expect(service.listInstitution({})).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledOnce()
+      expect(logger.error).toHaveBeenCalledWith({ err: error }, 'Core API request failed')
+    })
+  })
+})

@@ -1,4 +1,4 @@
-import { sharedErrorHandler } from '@/lib/http/error/error-handler'
+import { sharedErrorHandler, sharedNotFoundHandler } from '@/lib/http/error/error-handler'
 import { registerAccessTokenHook } from '@/plugins/auth/hooks/require-access-token'
 import { resolveCreateAppOptions, type CreateAppOptions } from '@/types/app'
 import AutoLoad from '@fastify/autoload'
@@ -27,6 +27,7 @@ export const createApp = async (options: CreateAppOptions = {}) => {
   })
 
   app.setErrorHandler(sharedErrorHandler)
+  app.setNotFoundHandler(sharedNotFoundHandler)
 
   app.register(cors, {
     origin: true,

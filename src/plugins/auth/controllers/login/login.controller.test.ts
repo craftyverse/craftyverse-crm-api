@@ -1,5 +1,8 @@
 import { createApp } from '@/app'
-import { CrmType } from '@craftyverse/types'
+import { HttpClientError } from '@/lib/http/client/http-client'
+import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
+import { CommonTypes, CrmType } from '@craftyverse/types'
+import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
 import { LoginRouteOptions, LoginSchema } from './login.controller'
 
@@ -27,6 +30,7 @@ describe('LoginSchema', () => {
       tags: ['auth'],
       body: CrmType.auth.LoginRequestSchema,
       response: {
+        ...ApiErrorResponseSchemas,
         200: CrmType.auth.LoginReplySchema,
       },
     })
@@ -53,7 +57,7 @@ describe('POST /auth/login', () => {
   beforeEach(() => vi.clearAllMocks())
   afterAll(async () => app.close())
 
-  it('returns the CRM user and role and sets an HTTP-only access-token cookie', async () => {
+  it('returns the CRM user and sets an HTTP-only access-token cookie', async () => {
     login.mockResolvedValue({
       accessToken: 'access-token',
       idToken: 'id-token',
@@ -73,8 +77,16 @@ describe('POST /auth/login', () => {
       accessToken: 'access-token',
       idToken: 'id-token',
       refreshToken: 'refresh-token',
-      user,
-      role: 'platform-admin',
+      user: {
+        id: 'user-id',
+        email: 'admin@test.io',
+        firstName: 'Admin',
+        lastName: 'User',
+        status: 'verified',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        role: 'platform-admin',
+      },
     })
     expect(login).toHaveBeenCalledWith({ email: 'admin@test.io', password: 'test-password' })
     expect(verifyAccessToken).toHaveBeenCalledWith('access-token')
@@ -111,7 +123,7 @@ describe('POST /auth/login', () => {
     })
 
     expect(response.statusCode).toBe(401)
-    expect(response.json()).toEqual({ message: 'you are not authorised to login' })
+    expect(response.json()).toEqual({ code: 'UNAUTHORIZED', message: 'you are not authorised to login' })
     expect(verifyAccessToken).not.toHaveBeenCalled()
     expect(response.headers['set-cookie']).toBeUndefined()
   })
@@ -126,9 +138,36 @@ describe('POST /auth/login', () => {
     })
 
     expect(response.statusCode).toBe(400)
-    expect(response.json()).toEqual(expect.objectContaining({ message: 'access token was not issued' }))
+    expect(response.json()).toEqual({ code: 'BAD_REQUEST', message: 'access token was not issued' })
     expect(verifyAccessToken).not.toHaveBeenCalled()
     expect(response.headers['set-cookie']).toBeUndefined()
+  })
+
+  it.each([
+    [401, 'INVALID_PASSWORD', 'Incorrect password'],
+    [404, 'USER_NOT_FOUND', 'No user found'],
+  ])('preserves an upstream login failure with status %i', async (status, code, message) => {
+    login.mockRejectedValue(
+      new HttpClientError({
+        cause: new Error('Core API rejected login'),
+        data: { code, message },
+        message: 'Core API rejected login',
+        status,
+      }),
+    )
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      payload: { email: 'unknown@test.io', password: 'test-password' },
+    })
+
+    expect(response.statusCode).toBe(status)
+    expect(response.json()).toEqual({
+      code,
+      message,
+    })
+    expect(Value.Check(CommonTypes.ApiErrorSchema, response.json())).toBe(true)
   })
 
   it('rejects invalid request bodies before calling the auth service', async () => {

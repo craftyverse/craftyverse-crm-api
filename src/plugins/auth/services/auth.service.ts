@@ -1,13 +1,14 @@
 import { config } from '@/config/env'
 import type { HttpClient } from '@/lib/http/client/http-client'
+import { transformCurrentActiveUser, type CurrentActiveUserDto } from '@/plugins/auth/dto/current-active-user'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
-import createError from 'http-errors'
+import { default as createError, default as createHttpError } from 'http-errors'
 import jwt, { type JwtPayload } from 'jsonwebtoken'
 import JwksClient from 'jwks-rsa'
 
 /** Creates a CRM authentication service backed by the Core API. */
-export const createAuthService = (_logger: FastifyBaseLogger, coreApiClient: HttpClient) => {
+export const createAuthService = (logger: FastifyBaseLogger, coreApiClient: HttpClient) => {
   const jwks = JwksClient({
     jwksUri: `https://${config.users.auth0.domain}/.well-known/jwks.json`,
     cache: true,
@@ -35,7 +36,27 @@ export const createAuthService = (_logger: FastifyBaseLogger, coreApiClient: Htt
     }) as JwtPayload
   }
 
-  return { login, verifyAccessToken }
+  const retrieveCurrentActiveUser = async (auth0UserId: string): Promise<CurrentActiveUserDto> => {
+    if (!auth0UserId) {
+      const message = 'No valid user is provided'
+      logger.error({ message })
+      throw createHttpError.BadRequest(message)
+    }
+
+    const existingUser = await coreApiClient.get<CoreTypes.user.RetrieveUserReply>('/user/lookup', {
+      params: { auth0UserId },
+    })
+
+    if (!existingUser) {
+      const message = 'No user found'
+      logger.error({ message })
+      throw createHttpError.NotFound(message)
+    }
+
+    return transformCurrentActiveUser(existingUser)
+  }
+
+  return { login, verifyAccessToken, retrieveCurrentActiveUser }
 }
 
 export type AuthService = ReturnType<typeof createAuthService>
