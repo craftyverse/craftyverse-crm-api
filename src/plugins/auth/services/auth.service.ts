@@ -1,9 +1,6 @@
 import { config } from '@/config/env'
 import type { HttpClient } from '@/lib/http/client/http-client'
-import {
-  transformCurrentActiveUser,
-  type CurrentActiveUserDto,
-} from '@/plugins/auth/dto/current-active-user'
+import { transformCurrentActiveUser, type CurrentActiveUserDto } from '@/plugins/auth/dto/current-active-user'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 import { default as createError, default as createHttpError } from 'http-errors'
