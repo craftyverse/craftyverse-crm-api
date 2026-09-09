@@ -1,5 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import {
+  createFacultyController,
+  CreateFacultyRouteOptions,
+} from './controllers/create-faculty/create-faculty.controller'
+import {
   createInstitutionController,
   CreateInstitutionRouteOptions,
 } from './controllers/create-institution/create-institution.controller'
@@ -11,6 +15,7 @@ import {
 export const institutionRoutes = (fastify: FastifyInstance) => {
   fastify.post('/', CreateInstitutionRouteOptions, createInstitutionController)
   fastify.get('/', ListInstitutionRouteOptions, listInstitutionController)
+  fastify.post('/create-faculty', CreateFacultyRouteOptions, createFacultyController)
 }
 
 export default async function (fastify: FastifyInstance) {

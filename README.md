@@ -26,3 +26,16 @@ starting the server.
 - `pnpm run typecheck` runs TypeScript without emitting files.
 - `pnpm test` runs Vitest.
 - `pnpm run lint` runs ESLint.
+
+### Build the Docker image
+
+Build the development image directly from this repository:
+
+```sh
+pnpm run docker:rebuild
+```
+
+This produces `craftyverse/crm-api:development` without requiring the infrastructure
+repository or a Compose file. The repository's `.npmrc` is passed as a BuildKit
+secret for private package installation, rather than copied into the image.
+Building the image does not recreate or restart an existing container.

@@ -29,6 +29,8 @@ export interface InstitutionServiceType {
   listInstitution: (
     query: CoreTypes.institution.ListInstitutionQueryString,
   ) => Promise<CoreTypes.institution.ListInstitutionResponse>
+
+  createFaculty: (params: CoreTypes.faculty.CreateFacultyRequest) => Promise<CoreTypes.faculty.CreateFacultyReply>
 }
 
 export const createInstitutionService = (logger: FastifyBaseLogger) => {
@@ -53,9 +55,20 @@ export const createInstitutionService = (logger: FastifyBaseLogger) => {
       }),
     )
 
+  const createFaculty: InstitutionServiceType['createFaculty'] = async (
+    request: CoreTypes.faculty.CreateFacultyRequest,
+  ) =>
+    callCoreApi(() =>
+      coreApiHttpClient.post<CoreTypes.faculty.CreateFacultyRequest, CoreTypes.faculty.CreateFacultyReply>(
+        '/faculty',
+        request,
+      ),
+    )
+
   return {
     createInstitution,
     listInstitution,
+    createFaculty,
   }
 }
 
