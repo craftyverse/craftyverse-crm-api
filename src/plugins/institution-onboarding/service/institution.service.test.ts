@@ -81,6 +81,51 @@ describe('createInstitutionService', () => {
     })
   })
 
+  describe('createFaculty', () => {
+    const request = {
+      institutionId: 'institution-id',
+      createdById: 'user-id',
+      name: 'Faculty of Engineering',
+      code: 'ENG',
+      type: 'faculty',
+      status: 'active',
+    } satisfies CoreTypes.faculty.CreateFacultyRequest
+
+    it.each([undefined, 'Engineering programs', ''])(
+      'posts the faculty request unchanged with description %j',
+      async (description) => {
+        const payload = description === undefined ? request : { ...request, description }
+        const response = { ...payload, id: 'faculty-id', institution }
+        const post = vi.spyOn(coreApiHttpClient, 'post').mockResolvedValue(response)
+
+        await expect(service.createFaculty(payload)).resolves.toBe(response)
+        expect(post).toHaveBeenCalledOnce()
+        expect(post).toHaveBeenCalledWith('/faculty', payload)
+        expect(logger.error).not.toHaveBeenCalled()
+      },
+    )
+
+    it.each([
+      upstreamError(409, { code: 'FACULTY_CODE_CONFLICT', message: 'Faculty already exists' }),
+      upstreamError(503, { message: 'Database unavailable' }),
+      new Error('Connection failed'),
+    ])('logs and preserves Error failures: %s', async (error) => {
+      vi.spyOn(coreApiHttpClient, 'post').mockRejectedValue(error)
+
+      await expect(service.createFaculty(request)).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledOnce()
+      expect(logger.error).toHaveBeenCalledWith({ err: error }, 'Core API request failed')
+    })
+
+    it('rethrows non-Error failures without logging them', async () => {
+      const failure = { reason: 'unexpected failure' }
+      vi.spyOn(coreApiHttpClient, 'post').mockRejectedValue(failure)
+
+      await expect(service.createFaculty(request)).rejects.toBe(failure)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+  })
+
   describe('listInstitution', () => {
     it('forwards query parameters to the Core API and returns its response', async () => {
       const query = { page: 2, pageSize: 25 }
