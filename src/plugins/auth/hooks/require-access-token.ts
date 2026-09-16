@@ -14,7 +14,10 @@ const requireAccessToken = async (request: FastifyRequest) => {
   try {
     request.auth = await authService.verifyAccessToken(accessToken)
   } catch (error) {
-    request.log.warn({ error, method: request.method, url: request.url }, 'Rejected invalid access token')
+    if (createHttpError.isHttpError(error) && error.statusCode === 503) {
+      throw error
+    }
+    request.log.warn({ err: error, method: request.method, url: request.url }, 'Rejected invalid access token')
     throw createHttpError.Unauthorized('Invalid or expired access token')
   }
 }
