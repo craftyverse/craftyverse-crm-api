@@ -11,9 +11,7 @@ const requestBody = {
   institutionId: 'institution-id',
   createdById: 'user-id',
   name: 'Faculty of Engineering',
-  type: 'faculty',
   code: 'ENG',
-  status: 'active',
   description: 'Engineering programs',
 } satisfies CrmType.institution.CreateFacultyRequest
 
@@ -63,6 +61,8 @@ describe('POST /institution/create-faculty', () => {
       const payload = description == null ? requiredBody : { ...requiredBody, description }
       createFaculty.mockResolvedValue({
         ...requiredBody,
+        type: 'faculty',
+        status: 'pending_review',
         id: 'faculty-id',
         institution: { id: 'institution-id', name: 'Craftyverse University' },
         description,
@@ -82,14 +82,15 @@ describe('POST /institution/create-faculty', () => {
         institutionId: 'institution-id',
         name: requestBody.name,
         code: requestBody.code,
-        type: requestBody.type,
+        type: 'faculty',
+        status: 'pending_review',
         ...(description != null ? { description } : {}),
       })
       expect(verifyAccessToken).toHaveBeenCalledWith('valid-access-token')
       expect(institution).toHaveBeenCalledOnce()
       expect(institution).toHaveBeenCalledWith(expect.anything())
       expect(createFaculty).toHaveBeenCalledOnce()
-      expect(createFaculty).toHaveBeenCalledWith(payload)
+      expect(createFaculty).toHaveBeenCalledWith({ ...payload, type: 'faculty', status: 'pending_review' })
     },
   )
 
@@ -106,7 +107,7 @@ describe('POST /institution/create-faculty', () => {
     expect(createFaculty).not.toHaveBeenCalled()
   })
 
-  it.each(['institutionId', 'createdById', 'type', 'name', 'code', 'status'] as const)(
+  it.each(['institutionId', 'createdById', 'name', 'code'] as const)(
     'rejects a request missing %s before resolving the institution service',
     async (field) => {
       const payload: Partial<typeof requestBody> = { ...requestBody }
@@ -150,7 +151,7 @@ describe('POST /institution/create-faculty', () => {
       message: 'The faculty already exists',
     })
     expect(Value.Check(CommonTypes.ApiErrorSchema, response.json())).toBe(true)
-    expect(createFaculty).toHaveBeenCalledWith(requestBody)
+    expect(createFaculty).toHaveBeenCalledWith({ ...requestBody, type: 'faculty', status: 'pending_review' })
   })
 })
 
@@ -160,6 +161,8 @@ describe('createFacultyController', () => {
     async (description) => {
       const createFaculty = vi.fn().mockResolvedValue({
         ...requestBody,
+        type: 'faculty',
+        status: 'pending_review',
         id: 'faculty-id',
         institution: { id: requestBody.institutionId },
         description,
@@ -179,14 +182,15 @@ describe('createFacultyController', () => {
         ),
       ).resolves.toBe(reply)
       expect(institution).toHaveBeenCalledWith(log)
-      expect(createFaculty).toHaveBeenCalledWith(requestBody)
+      expect(createFaculty).toHaveBeenCalledWith({ ...requestBody, type: 'faculty', status: 'pending_review' })
       expect(reply.status).toHaveBeenCalledWith(200)
       expect(reply.send).toHaveBeenCalledWith({
         id: 'faculty-id',
         institutionId: requestBody.institutionId,
         name: requestBody.name,
         code: requestBody.code,
-        type: requestBody.type,
+        type: 'faculty',
+        status: 'pending_review',
         ...(description != null ? { description } : {}),
       })
     },

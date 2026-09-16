@@ -1,5 +1,5 @@
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { CrmType } from '@craftyverse/types'
+import { CommonTypes, CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { transformFacultyItem } from '../../dto/create-faculty-response'
 
@@ -29,8 +29,16 @@ export const createFacultyController = async (
 ) => {
   const institutionService = request.server.services.institution(request.log)
   const requestBody = request.body
+  const defaultType = 'faculty'
+  const defaultStatus = 'pending_review'
 
-  const createdFaculty = await institutionService.createFaculty(requestBody)
+  const payload = {
+    ...requestBody,
+    type: defaultType,
+    status: defaultStatus as CommonTypes.FacultyStatus,
+  }
+
+  const createdFaculty = await institutionService.createFaculty(payload)
 
   const response = transformFacultyItem(createdFaculty)
 

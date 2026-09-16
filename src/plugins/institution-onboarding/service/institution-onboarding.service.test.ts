@@ -1,6 +1,6 @@
 import { coreApiHttpClient, HttpClientError } from '@/lib/http/client/http-client'
 import type { CoreTypes } from '@craftyverse/types'
-import { createInstitutionService } from './institution.service'
+import { createInstitutionService } from './institution-onboarding.service'
 
 const createRequest = {
   name: 'Craftyverse University',

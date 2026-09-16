@@ -9,6 +9,7 @@ export const transformFacultyItem = (
     name: facultyResponse.name,
     code: facultyResponse.code,
     type: facultyResponse.type,
+    status: facultyResponse.status,
     ...(facultyResponse.description != null ? { description: facultyResponse.description } : {}),
   }
 }

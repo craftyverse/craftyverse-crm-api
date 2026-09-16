@@ -3,7 +3,7 @@ import { createAuthService, type AuthService } from '@/plugins/auth/services/aut
 import {
   createInstitutionService,
   type InstitutionService,
-} from '@/plugins/institution-onboarding/service/institution.service'
+} from '@/plugins/institution-onboarding/service/institution-onboarding.service'
 import type { FastifyBaseLogger, FastifyServerOptions } from 'fastify'
 
 export type ServiceFactories = {

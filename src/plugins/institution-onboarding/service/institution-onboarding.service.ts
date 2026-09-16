@@ -3,7 +3,7 @@ import { createCoreApiRequest } from '@/lib/http/utils/core-api-request'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 
-export interface InstitutionServiceType {
+export interface InstitutionOnboardingServiceType {
   /**
    * Creates and persists an institution associated with an existing location.
    *
@@ -33,10 +33,10 @@ export interface InstitutionServiceType {
   createFaculty: (params: CoreTypes.faculty.CreateFacultyRequest) => Promise<CoreTypes.faculty.CreateFacultyReply>
 }
 
-export const createInstitutionService = (logger: FastifyBaseLogger) => {
+export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) => {
   const callCoreApi = createCoreApiRequest(logger)
 
-  const createInstitution: InstitutionServiceType['createInstitution'] = async (
+  const createInstitution: InstitutionOnboardingServiceType['createInstitution'] = async (
     request: CoreTypes.institution.CreateInstitutionRequest,
   ) =>
     callCoreApi(() =>
@@ -46,7 +46,7 @@ export const createInstitutionService = (logger: FastifyBaseLogger) => {
       >('/institution', request),
     )
 
-  const listInstitution: InstitutionServiceType['listInstitution'] = async (
+  const listInstitution: InstitutionOnboardingServiceType['listInstitution'] = async (
     query: CoreTypes.institution.ListInstitutionQueryString,
   ) =>
     callCoreApi(() =>
@@ -55,7 +55,7 @@ export const createInstitutionService = (logger: FastifyBaseLogger) => {
       }),
     )
 
-  const createFaculty: InstitutionServiceType['createFaculty'] = async (
+  const createFaculty: InstitutionOnboardingServiceType['createFaculty'] = async (
     request: CoreTypes.faculty.CreateFacultyRequest,
   ) =>
     callCoreApi(() =>
@@ -72,4 +72,4 @@ export const createInstitutionService = (logger: FastifyBaseLogger) => {
   }
 }
 
-export type InstitutionService = ReturnType<typeof createInstitutionService>
+export type InstitutionOnboardingService = ReturnType<typeof createInstitutionOnboardingService>

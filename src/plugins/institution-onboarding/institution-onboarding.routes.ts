@@ -12,12 +12,12 @@ import {
   ListInstitutionRouteOptions,
 } from './controllers/list-institution/list-institution.controller'
 
-export const institutionRoutes = (fastify: FastifyInstance) => {
+export const institutionOnboardingRoutes = (fastify: FastifyInstance) => {
   fastify.post('/', CreateInstitutionRouteOptions, createInstitutionController)
   fastify.get('/', ListInstitutionRouteOptions, listInstitutionController)
   fastify.post('/create-faculty', CreateFacultyRouteOptions, createFacultyController)
 }
 
 export default async function (fastify: FastifyInstance) {
-  fastify.register(institutionRoutes, { prefix: '/institution' })
+  fastify.register(institutionOnboardingRoutes, { prefix: '/institution' })
 }
