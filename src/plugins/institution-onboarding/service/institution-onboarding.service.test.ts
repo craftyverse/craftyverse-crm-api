@@ -1,6 +1,6 @@
 import { coreApiHttpClient, HttpClientError } from '@/lib/http/client/http-client'
 import type { CoreTypes } from '@craftyverse/types'
-import { createInstitutionService } from './institution-onboarding.service'
+import { createInstitutionOnboardingService } from './institution-onboarding.service'
 
 const createRequest = {
   name: 'Craftyverse University',
@@ -44,9 +44,9 @@ const upstreamError = (status: number, data: object) =>
     status,
   })
 
-describe('createInstitutionService', () => {
+describe('createInstitutionOnboardingService', () => {
   const logger = { error: vi.fn() }
-  const service = createInstitutionService(logger as never)
+  const service = createInstitutionOnboardingService(logger as never)
 
   afterEach(() => vi.restoreAllMocks())
 
@@ -122,6 +122,42 @@ describe('createInstitutionService', () => {
       vi.spyOn(coreApiHttpClient, 'post').mockRejectedValue(failure)
 
       await expect(service.createFaculty(request)).rejects.toBe(failure)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('retrieveInstitution', () => {
+    const param = {
+      institutionId: 'institution-id',
+    } satisfies CoreTypes.institution.RetrieveInstitutionParam
+
+    it('requests the institution by its path parameter and returns the response unchanged', async () => {
+      const response: CoreTypes.institution.RetrieveInstitutionReply = institution
+      const get = vi.spyOn(coreApiHttpClient, 'get').mockResolvedValue(response)
+
+      await expect(service.retrieveInstitution(param)).resolves.toBe(response)
+      expect(get).toHaveBeenCalledOnce()
+      expect(get).toHaveBeenCalledWith('/institution/institution-id')
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      upstreamError(404, { code: 'INSTITUTION_NOT_FOUND', message: 'Institution not found' }),
+      upstreamError(503, { message: 'Database unavailable' }),
+      new Error('Connection failed'),
+    ])('logs and preserves Error failures: %s', async (error) => {
+      vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(error)
+
+      await expect(service.retrieveInstitution(param)).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledOnce()
+      expect(logger.error).toHaveBeenCalledWith({ err: error }, 'Core API request failed')
+    })
+
+    it('rethrows non-Error failures without logging them', async () => {
+      const failure = { reason: 'unexpected failure' }
+      vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(failure)
+
+      await expect(service.retrieveInstitution(param)).rejects.toBe(failure)
       expect(logger.error).not.toHaveBeenCalled()
     })
   })

@@ -24,11 +24,11 @@ describe('CreateInstitutionSchema', () => {
   it('defines the create-institution route schema', () => {
     expect(CreateInstitutionSchema).toEqual({
       description: 'Create an institution',
-      tags: ['institution'],
-      body: CrmType.institution.CreateInstitutionRequestSchema,
+      tags: ['institution-onboarding'],
+      body: CrmType.institutionOnboarding.CreateInstitutionRequestSchema,
       response: {
         ...ApiErrorResponseSchemas,
-        200: CrmType.institution.CreateInstitutionResponseSchema,
+        200: CrmType.institutionOnboarding.CreateInstitutionResponseSchema,
       },
     })
   })
@@ -38,10 +38,10 @@ describe('CreateInstitutionSchema', () => {
   })
 })
 
-describe('POST /institution', () => {
+describe('POST /institution-onboarding', () => {
   let app: FastifyInstance
   const createInstitution = vi.fn()
-  const institution = vi.fn().mockReturnValue({ createInstitution })
+  const institutionOnboarding = vi.fn().mockReturnValue({ createInstitution })
   const verifyAccessToken = vi.fn().mockResolvedValue({ sub: 'auth0|platform-admin' })
   const auth = vi.fn().mockReturnValue({ verifyAccessToken })
 
@@ -50,7 +50,7 @@ describe('POST /institution', () => {
       logger: false,
       services: {
         auth: auth as never,
-        institution: institution as never,
+        institutionOnboarding: institutionOnboarding as never,
       },
     })
   })
@@ -67,7 +67,7 @@ describe('POST /institution', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/institution',
+      url: '/institution-onboarding',
       headers: { cookie: 'access_token=valid-access-token' },
       payload: requestBody,
     })
@@ -78,35 +78,35 @@ describe('POST /institution', () => {
       name: 'Craftyverse University',
     })
     expect(verifyAccessToken).toHaveBeenCalledWith('valid-access-token')
-    expect(institution).toHaveBeenCalledOnce()
-    expect(institution).toHaveBeenCalledWith(expect.anything())
+    expect(institutionOnboarding).toHaveBeenCalledOnce()
+    expect(institutionOnboarding).toHaveBeenCalledWith(expect.anything())
     expect(createInstitution).toHaveBeenCalledOnce()
     expect(createInstitution).toHaveBeenCalledWith(requestBody)
   })
 
-  it('rejects an unauthenticated request before resolving the institution service', async () => {
+  it('rejects an unauthenticated request before resolving the institution onboarding service', async () => {
     const response = await app.inject({
       method: 'POST',
-      url: '/institution',
+      url: '/institution-onboarding',
       payload: requestBody,
     })
 
     expect(response.statusCode).toBe(401)
     expect(response.json()).toEqual({ code: 'UNAUTHORIZED', message: 'Authentication required' })
-    expect(institution).not.toHaveBeenCalled()
+    expect(institutionOnboarding).not.toHaveBeenCalled()
     expect(createInstitution).not.toHaveBeenCalled()
   })
 
-  it('rejects an invalid request body before resolving the institution service', async () => {
+  it('rejects an invalid request body before resolving the institution onboarding service', async () => {
     const response = await app.inject({
       method: 'POST',
-      url: '/institution',
+      url: '/institution-onboarding',
       headers: { cookie: 'access_token=valid-access-token' },
       payload: {},
     })
 
     expect(response.statusCode).toBe(400)
-    expect(institution).not.toHaveBeenCalled()
+    expect(institutionOnboarding).not.toHaveBeenCalled()
     expect(createInstitution).not.toHaveBeenCalled()
   })
 
@@ -125,7 +125,7 @@ describe('POST /institution', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/institution',
+      url: '/institution-onboarding',
       headers: { cookie: 'access_token=valid-access-token' },
       payload: requestBody,
     })

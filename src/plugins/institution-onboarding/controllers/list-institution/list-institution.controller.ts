@@ -6,11 +6,11 @@ import createHttpError from 'http-errors'
 
 export const ListInstitutionSchema: RouteSchema = {
   description: 'List institutions',
-  tags: ['institution'],
-  querystring: CrmType.institution.ListInstitutionQueryStringSchema,
+  tags: ['institution-onboarding'],
+  querystring: CrmType.institutionOnboarding.ListInstitutionQueryStringSchema,
   response: {
     ...ApiErrorResponseSchemas,
-    200: CrmType.institution.ListInstitutionResponseSchema,
+    200: CrmType.institutionOnboarding.ListInstitutionResponseSchema,
   },
 }
 
@@ -23,12 +23,12 @@ export const ListInstitutionRouteOptions = {
 
 export const listInstitutionController = async (
   request: FastifyRequest<{
-    Querystring: CrmType.institution.ListInstitutionQueryString
-    Reply: CrmType.institution.ListInstitutionResponse
+    Querystring: CrmType.institutionOnboarding.ListInstitutionQueryString
+    Reply: CrmType.institutionOnboarding.ListInstitutionResponse
   }>,
   reply: FastifyReply,
 ) => {
-  const institutionService = request.server.services.institution(request.log)
+  const institutionOnboardingService = request.server.services.institutionOnboarding(request.log)
   const { page, pageSize } = request.query
 
   if (!page || !pageSize) {
@@ -37,13 +37,13 @@ export const listInstitutionController = async (
     throw createHttpError.BadRequest(message)
   }
 
-  const institutionListResponse = await institutionService.listInstitution({ page, pageSize })
+  const institutionListResponse = await institutionOnboardingService.listInstitution({ page, pageSize })
 
   const transformedInstitutionList = institutionListResponse.data.map((institution) =>
     transformInstitutionItem({ institution }),
   )
 
-  const response: CrmType.institution.ListInstitutionResponse = {
+  const response: CrmType.institutionOnboarding.ListInstitutionResponse = {
     data: transformedInstitutionList,
     pagination: institutionListResponse.pagination,
   }

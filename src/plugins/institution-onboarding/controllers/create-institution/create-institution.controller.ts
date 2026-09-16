@@ -4,11 +4,11 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 
 export const CreateInstitutionSchema: RouteSchema = {
   description: 'Create an institution',
-  tags: ['institution'],
-  body: CrmType.institution.CreateInstitutionRequestSchema,
+  tags: ['institution-onboarding'],
+  body: CrmType.institutionOnboarding.CreateInstitutionRequestSchema,
   response: {
     ...ApiErrorResponseSchemas,
-    200: CrmType.institution.CreateInstitutionResponseSchema,
+    200: CrmType.institutionOnboarding.CreateInstitutionResponseSchema,
   },
 }
 
@@ -21,15 +21,15 @@ export const CreateInstitutionRouteOptions = {
 
 export const createInstitutionController = async (
   request: FastifyRequest<{
-    Body: CrmType.institution.CreateInstitutionRequest
-    Reply: CrmType.institution.CreateInstitutionResponse
+    Body: CrmType.institutionOnboarding.CreateInstitutionRequest
+    Reply: CrmType.institutionOnboarding.CreateInstitutionResponse
   }>,
   reply: FastifyReply,
 ) => {
-  const institutionSerivce = request.server.services.institution(request.log)
+  const institutionOnboardingService = request.server.services.institutionOnboarding(request.log)
   const requestBody = request.body
 
-  const createdInstitution = await institutionSerivce.createInstitution(requestBody)
+  const createdInstitution = await institutionOnboardingService.createInstitution(requestBody)
 
   const response = {
     id: createdInstitution.id,

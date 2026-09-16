@@ -13,17 +13,17 @@ const requestBody = {
   name: 'Faculty of Engineering',
   code: 'ENG',
   description: 'Engineering programs',
-} satisfies CrmType.institution.CreateFacultyRequest
+} satisfies CrmType.institutionOnboarding.CreateFacultyRequest
 
 describe('CreateFacultySchema', () => {
   it('defines the create-faculty route schema', () => {
     expect(CreateFacultySchema).toEqual({
       description: 'Create an faculty for a particular institution',
-      tags: ['faculty'],
-      body: CrmType.institution.CreateFacultyRequestSchema,
+      tags: ['institution-onboarding'],
+      body: CrmType.institutionOnboarding.CreateFacultyRequestSchema,
       response: {
         ...ApiErrorResponseSchemas,
-        200: CrmType.institution.CreateFacultyReplySchema,
+        200: CrmType.institutionOnboarding.CreateFacultyReplySchema,
       },
     })
   })
@@ -33,10 +33,10 @@ describe('CreateFacultySchema', () => {
   })
 })
 
-describe('POST /institution/create-faculty', () => {
+describe('POST /institution-onboarding/create-faculty', () => {
   let app: FastifyInstance
   const createFaculty = vi.fn()
-  const institution = vi.fn().mockReturnValue({ createFaculty })
+  const institutionOnboarding = vi.fn().mockReturnValue({ createFaculty })
   const verifyAccessToken = vi.fn().mockResolvedValue({ sub: 'auth0|platform-admin' })
   const auth = vi.fn().mockReturnValue({ verifyAccessToken })
 
@@ -45,7 +45,7 @@ describe('POST /institution/create-faculty', () => {
       logger: false,
       services: {
         auth: auth as never,
-        institution: institution as never,
+        institutionOnboarding: institutionOnboarding as never,
       },
     })
   })
@@ -56,7 +56,7 @@ describe('POST /institution/create-faculty', () => {
   it.each(['Engineering programs', '', undefined, null])(
     'creates a faculty and maps its public response with description %j',
     async (description) => {
-      const requiredBody: CrmType.institution.CreateFacultyRequest = { ...requestBody }
+      const requiredBody: CrmType.institutionOnboarding.CreateFacultyRequest = { ...requestBody }
       delete requiredBody.description
       const payload = description == null ? requiredBody : { ...requiredBody, description }
       createFaculty.mockResolvedValue({
@@ -71,7 +71,7 @@ describe('POST /institution/create-faculty', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: '/institution/create-faculty',
+        url: '/institution-onboarding/create-faculty',
         headers: { cookie: 'access_token=valid-access-token' },
         payload,
       })
@@ -87,40 +87,40 @@ describe('POST /institution/create-faculty', () => {
         ...(description != null ? { description } : {}),
       })
       expect(verifyAccessToken).toHaveBeenCalledWith('valid-access-token')
-      expect(institution).toHaveBeenCalledOnce()
-      expect(institution).toHaveBeenCalledWith(expect.anything())
+      expect(institutionOnboarding).toHaveBeenCalledOnce()
+      expect(institutionOnboarding).toHaveBeenCalledWith(expect.anything())
       expect(createFaculty).toHaveBeenCalledOnce()
       expect(createFaculty).toHaveBeenCalledWith({ ...payload, type: 'faculty', status: 'pending_review' })
     },
   )
 
-  it('rejects an unauthenticated request before resolving the institution service', async () => {
+  it('rejects an unauthenticated request before resolving the institution onboarding service', async () => {
     const response = await app.inject({
       method: 'POST',
-      url: '/institution/create-faculty',
+      url: '/institution-onboarding/create-faculty',
       payload: requestBody,
     })
 
     expect(response.statusCode).toBe(401)
     expect(response.json()).toEqual({ code: 'UNAUTHORIZED', message: 'Authentication required' })
-    expect(institution).not.toHaveBeenCalled()
+    expect(institutionOnboarding).not.toHaveBeenCalled()
     expect(createFaculty).not.toHaveBeenCalled()
   })
 
   it.each(['institutionId', 'createdById', 'name', 'code'] as const)(
-    'rejects a request missing %s before resolving the institution service',
+    'rejects a request missing %s before resolving the institution onboarding service',
     async (field) => {
       const payload: Partial<typeof requestBody> = { ...requestBody }
       delete payload[field]
       const response = await app.inject({
         method: 'POST',
-        url: '/institution/create-faculty',
+        url: '/institution-onboarding/create-faculty',
         headers: { cookie: 'access_token=valid-access-token' },
         payload,
       })
 
       expect(response.statusCode).toBe(400)
-      expect(institution).not.toHaveBeenCalled()
+      expect(institutionOnboarding).not.toHaveBeenCalled()
       expect(createFaculty).not.toHaveBeenCalled()
     },
   )
@@ -140,7 +140,7 @@ describe('POST /institution/create-faculty', () => {
 
     const response = await app.inject({
       method: 'POST',
-      url: '/institution/create-faculty',
+      url: '/institution-onboarding/create-faculty',
       headers: { cookie: 'access_token=valid-access-token' },
       payload: requestBody,
     })
@@ -167,21 +167,21 @@ describe('createFacultyController', () => {
         institution: { id: requestBody.institutionId },
         description,
       })
-      const institution = vi.fn().mockReturnValue({ createFaculty })
+      const institutionOnboarding = vi.fn().mockReturnValue({ createFaculty })
       const log = { info: vi.fn() }
-      const request = { body: requestBody, log, server: { services: { institution } } }
+      const request = { body: requestBody, log, server: { services: { institutionOnboarding } } }
       const reply = { status: vi.fn().mockReturnThis(), send: vi.fn().mockReturnThis() }
 
       await expect(
         createFacultyController(
           request as unknown as FastifyRequest<{
-            Body: CrmType.institution.CreateFacultyRequest
-            Reply: CrmType.institution.CreateFacultyReply
+            Body: CrmType.institutionOnboarding.CreateFacultyRequest
+            Reply: CrmType.institutionOnboarding.CreateFacultyReply
           }>,
           reply as unknown as FastifyReply,
         ),
       ).resolves.toBe(reply)
-      expect(institution).toHaveBeenCalledWith(log)
+      expect(institutionOnboarding).toHaveBeenCalledWith(log)
       expect(createFaculty).toHaveBeenCalledWith({ ...requestBody, type: 'faculty', status: 'pending_review' })
       expect(reply.status).toHaveBeenCalledWith(200)
       expect(reply.send).toHaveBeenCalledWith({

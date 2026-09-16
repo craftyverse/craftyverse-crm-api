@@ -5,7 +5,7 @@ export const transformInstitutionItem = (args: {
   user?: CommonTypes.User
   courseCount?: number
   resourceCount?: number
-}): CrmType.institution.ListInstitutionItem => {
+}): CrmType.institutionOnboarding.ListInstitutionItem => {
   return {
     id: args.institution.id,
     name: args.institution.name,
