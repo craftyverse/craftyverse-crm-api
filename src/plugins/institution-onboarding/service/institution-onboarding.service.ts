@@ -65,13 +65,30 @@ export interface InstitutionOnboardingServiceType {
   retrieveInstitution: (
     Param: CoreTypes.institution.RetrieveInstitutionParam,
   ) => Promise<CoreTypes.institution.RetrieveInstitutionReply>
+
+  /**
+   * Lists faculties associated with an institution through the Core API.
+   *
+   * @param args - Institution lookup and pagination options.
+   * @param args.param - Institution lookup parameters forwarded to the Core API.
+   * @param args.param.institutionId - Identifier of the institution whose faculties to list.
+   * @param args.queryString - Pagination options forwarded to the Core API.
+   * @param args.queryString.page - Requested page number, when provided.
+   * @param args.queryString.pageSize - Number of faculties per page, when provided.
+   * @returns Faculty data and pagination metadata returned by the Core API, without transformation.
+   * @throws Propagates Core API request failures unchanged; Error instances are logged.
+   */
+  listFaculties: (args: {
+    param: CoreTypes.faculty.ListFacultyParam
+    queryString: CoreTypes.faculty.ListFacultyQueryString
+  }) => Promise<CoreTypes.faculty.ListFacultyReply>
 }
 
 /**
  * Creates an institution onboarding service backed by the shared Core API HTTP client.
  *
  * @param logger - Logger used to record Core API request failures that are Error instances.
- * @returns Methods for creating, listing, and retrieving institutions and creating faculties.
+ * @returns Methods for creating, listing, and retrieving institutions and creating and listing faculties.
  */
 export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) => {
   const callCoreApi = createCoreApiRequest(logger)
@@ -114,11 +131,23 @@ export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) =>
       ),
     )
 
+  const listFaculties: InstitutionOnboardingServiceType['listFaculties'] = async (args: {
+    param: CoreTypes.faculty.ListFacultyParam
+    queryString: CoreTypes.faculty.ListFacultyQueryString
+  }) =>
+    callCoreApi(() =>
+      coreApiHttpClient.get<CoreTypes.faculty.ListFacultyReply>(
+        `/faculty/${encodeURIComponent(args.param.institutionId)}`,
+        { params: args.queryString },
+      ),
+    )
+
   return {
     createInstitution,
     listInstitution,
     createFaculty,
     retrieveInstitution,
+    listFaculties,
   }
 }
 

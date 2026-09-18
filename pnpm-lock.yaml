@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@craftyverse/types':
-        specifier: ^0.2.5
-        version: 0.2.5
+        specifier: ^0.2.8
+        version: 0.2.8
       '@fastify/autoload':
         specifier: ^6.3.1
         version: 6.4.0
@@ -170,8 +170,8 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@craftyverse/types@0.2.5':
-    resolution: {integrity: sha512-9GaVKlQ5+Mn6ixhL0xR+SgEI5EHY45UI80YGG9wH3Ntcx3IJAsK6p7/H+S7GGHYzBw9hVIJqUb528Fsejsi+QA==}
+  '@craftyverse/types@0.2.8':
+    resolution: {integrity: sha512-2dV+xc73br6T28nrHvtpOaOsIXR/cN2sq1NNivBmiN7UlyWHVMSeXVpxLn0Ywju7pS30VGKWz51jYEVlipJ6Qw==}
 
   '@emnapi/core@1.11.1':
     resolution: {integrity: sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==}
@@ -1984,7 +1984,7 @@ snapshots:
   '@bcoe/v8-coverage@1.0.2':
     optional: true
 
-  '@craftyverse/types@0.2.5':
+  '@craftyverse/types@0.2.8':
     dependencies:
       '@sinclair/typebox': 0.34.52
 
