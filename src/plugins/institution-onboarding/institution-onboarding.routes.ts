@@ -7,17 +7,24 @@ import {
   createInstitutionController,
   CreateInstitutionRouteOptions,
 } from './controllers/create-institution/create-institution.controller'
+import { listFacultyController, ListFacultyRouteOptions } from './controllers/list-faculty/list-faculty.controller'
 import {
   listInstitutionController,
   ListInstitutionRouteOptions,
 } from './controllers/list-institution/list-institution.controller'
+import {
+  retrieveInstitutionController,
+  RetrieveInstitutionRouteOptions,
+} from './controllers/retrieve-institutiton/retrieve-institution.controller'
 
-export const institutionRoutes = (fastify: FastifyInstance) => {
+export const institutionOnboardingRoutes = (fastify: FastifyInstance) => {
   fastify.post('/', CreateInstitutionRouteOptions, createInstitutionController)
   fastify.get('/', ListInstitutionRouteOptions, listInstitutionController)
   fastify.post('/create-faculty', CreateFacultyRouteOptions, createFacultyController)
+  fastify.get('/:institutionId', RetrieveInstitutionRouteOptions, retrieveInstitutionController)
+  fastify.get('/faculty/:institutionId', ListFacultyRouteOptions, listFacultyController)
 }
 
 export default async function (fastify: FastifyInstance) {
-  fastify.register(institutionRoutes, { prefix: '/institution' })
+  fastify.register(institutionOnboardingRoutes, { prefix: '/institution-onboarding' })
 }

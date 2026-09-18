@@ -17,14 +17,14 @@
     "_dev:inspect": "tsx watch --inspect=9229 src/server.ts | pino-pretty --colorize",
     "dev:local": "cross-env NODE_CONFIG_ENV=local pnpm run _dev",
     "prepare": "husky",
-    "test:coverage:faculty": "pnpm test --coverage --coverage.provider=istanbul --coverage.include=src/plugins/institution-onboarding/controllers/create-faculty/create-faculty.controller.ts --coverage.include=src/plugins/institution-onboarding/service/institution.service.ts --coverage.include=src/plugins/institution-onboarding/dto/create-faculty-response.ts --coverage.reporter=text --coverage.thresholds.100"
+    "test:coverage:faculty": "pnpm test --coverage --coverage.provider=istanbul --coverage.include=src/plugins/institution-onboarding/controllers/create-faculty/create-faculty.controller.ts --coverage.include=src/plugins/institution-onboarding/service/institution-onboarding.service.ts --coverage.include=src/plugins/institution-onboarding/dto/create-faculty-response.ts --coverage.reporter=text --coverage.thresholds.100"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.28.0",
   "dependencies": {
-    "@craftyverse/types": "^0.1.58",
+    "@craftyverse/types": "^0.2.8",
     "@fastify/autoload": "^6.3.1",
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^11.2.0",

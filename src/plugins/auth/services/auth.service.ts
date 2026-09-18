@@ -7,15 +7,16 @@ import { default as createError, default as createHttpError } from 'http-errors'
 import jwt, { type JwtPayload } from 'jsonwebtoken'
 import JwksClient from 'jwks-rsa'
 
+// Keep signing keys cached across request-scoped services.
+const jwks = JwksClient({
+  jwksUri: `https://${config.users.auth0.domain}/.well-known/jwks.json`,
+  cache: true,
+  cacheMaxEntries: 5,
+  cacheMaxAge: 10 * 60 * 1000,
+})
+
 /** Creates a CRM authentication service backed by the Core API. */
 export const createAuthService = (logger: FastifyBaseLogger, coreApiClient: HttpClient) => {
-  const jwks = JwksClient({
-    jwksUri: `https://${config.users.auth0.domain}/.well-known/jwks.json`,
-    cache: true,
-    cacheMaxEntries: 5,
-    cacheMaxAge: 10 * 60 * 1000,
-  })
-
   const login = async (fields: CoreTypes.auth.LoginRequest): Promise<CoreTypes.auth.LoginReply> => {
     return coreApiClient.post('/auth/login', { ...fields })
   }
@@ -27,7 +28,13 @@ export const createAuthService = (logger: FastifyBaseLogger, coreApiClient: Http
       throw createError.Unauthorized('You are not authorised')
     }
 
-    const signingKey = await jwks.getSigningKey(decoded.header.kid)
+    const signingKey = await jwks.getSigningKey(decoded.header.kid).catch((error: unknown) => {
+      if (error && typeof error === 'object' && 'isEndpointUnavailable' in error && error.isEndpointUnavailable) {
+        logger.error({ err: error }, 'Auth0 signing-key endpoint unavailable')
+        throw createHttpError.ServiceUnavailable('Authentication is temporarily unavailable. Please try again.')
+      }
+      throw error
+    })
 
     return jwt.verify(accessToken, signingKey.getPublicKey(), {
       algorithms: ['RS256'],

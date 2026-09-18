@@ -1,15 +1,15 @@
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { CrmType } from '@craftyverse/types'
+import { CommonTypes, CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { transformFacultyItem } from '../../dto/create-faculty-response'
 
 export const CreateFacultySchema: RouteSchema = {
   description: 'Create an faculty for a particular institution',
-  tags: ['faculty'],
-  body: CrmType.institution.CreateFacultyRequestSchema,
+  tags: ['institution-onboarding'],
+  body: CrmType.institutionOnboarding.CreateFacultyRequestSchema,
   response: {
     ...ApiErrorResponseSchemas,
-    200: CrmType.institution.CreateFacultyReplySchema,
+    200: CrmType.institutionOnboarding.CreateFacultyReplySchema,
   },
 }
 
@@ -22,15 +22,23 @@ export const CreateFacultyRouteOptions = {
 
 export const createFacultyController = async (
   request: FastifyRequest<{
-    Body: CrmType.institution.CreateFacultyRequest
-    Reply: CrmType.institution.CreateFacultyReply
+    Body: CrmType.institutionOnboarding.CreateFacultyRequest
+    Reply: CrmType.institutionOnboarding.CreateFacultyReply
   }>,
   reply: FastifyReply,
 ) => {
-  const institutionService = request.server.services.institution(request.log)
+  const institutionOnboardingService = request.server.services.institutionOnboarding(request.log)
   const requestBody = request.body
+  const defaultType = 'faculty'
+  const defaultStatus = 'pending_review'
 
-  const createdFaculty = await institutionService.createFaculty(requestBody)
+  const payload = {
+    ...requestBody,
+    type: defaultType,
+    status: defaultStatus as CommonTypes.FacultyStatus,
+  }
+
+  const createdFaculty = await institutionOnboardingService.createFaculty(payload)
 
   const response = transformFacultyItem(createdFaculty)
 

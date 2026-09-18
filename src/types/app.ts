@@ -1,14 +1,14 @@
 import { coreApiHttpClient } from '@/lib/http/client/http-client'
 import { createAuthService, type AuthService } from '@/plugins/auth/services/auth.service'
 import {
-  createInstitutionService,
-  type InstitutionService,
-} from '@/plugins/institution-onboarding/service/institution.service'
+  createInstitutionOnboardingService,
+  type InstitutionOnboardingService,
+} from '@/plugins/institution-onboarding/service/institution-onboarding.service'
 import type { FastifyBaseLogger, FastifyServerOptions } from 'fastify'
 
 export type ServiceFactories = {
   auth: (logger: FastifyBaseLogger) => AuthService
-  institution: (logger: FastifyBaseLogger) => InstitutionService
+  institutionOnboarding: (logger: FastifyBaseLogger) => InstitutionOnboardingService
 }
 
 export type CreateAppOptions = FastifyServerOptions & {
@@ -24,7 +24,7 @@ export const resolveCreateAppOptions = (options: CreateAppOptions): ResolvedCrea
   const { services: serviceOverrides = {}, ...fastifyOptions } = options
   const services: ServiceFactories = {
     auth: (logger) => createAuthService(logger, coreApiHttpClient),
-    institution: (logger) => createInstitutionService(logger),
+    institutionOnboarding: (logger) => createInstitutionOnboardingService(logger),
     ...serviceOverrides,
   }
 
