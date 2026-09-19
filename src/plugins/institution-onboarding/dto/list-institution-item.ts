@@ -18,6 +18,7 @@ export const transformInstitutionItem = (args: {
       state: args.institution.location.state,
     },
     courseCount: args.courseCount ?? 0,
+    facultyCount: args.institution.facultyCount,
     resourceCount: args.resourceCount ?? 0,
     edititedAdmins: args.user ? [{ id: args.user.id }] : [],
     status: args.institution.status,
