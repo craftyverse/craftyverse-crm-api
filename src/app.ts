@@ -32,6 +32,7 @@ export const createApp = async (options: CreateAppOptions = {}) => {
   app.register(cors, {
     origin: true,
     credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PATCH'],
   })
 
   app.register(fastifyCookie)

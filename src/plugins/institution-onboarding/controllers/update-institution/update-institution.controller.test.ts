@@ -91,6 +91,26 @@ describe('PATCH /institution-onboarding/institution/:institutionId', () => {
   })
   afterAll(async () => app.close())
 
+  it('allows a credentialed browser preflight for institution activation', async () => {
+    const origin = 'http://localhost:5173'
+    const response = await app.inject({
+      method: 'OPTIONS',
+      url,
+      headers: {
+        origin,
+        'access-control-request-method': 'PATCH',
+        'access-control-request-headers': 'content-type',
+      },
+    })
+
+    expect(response.statusCode).toBe(204)
+    expect(response.headers['access-control-allow-origin']).toBe(origin)
+    expect(response.headers['access-control-allow-credentials']).toBe('true')
+    expect(String(response.headers['access-control-allow-methods']).split(/,\s*/)).toContain('PATCH')
+    expect(response.headers['access-control-allow-headers']).toBe('content-type')
+    expect(updateInstitution).not.toHaveBeenCalled()
+  })
+
   it('accepts a partial update and returns the public response', async () => {
     updateInstitution.mockResolvedValue({ id: params.institutionId, name: body.name, internalOnlyField: 'private' })
 
