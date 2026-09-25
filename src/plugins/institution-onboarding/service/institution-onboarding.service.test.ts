@@ -17,6 +17,7 @@ const createRequest = {
 
 const institution = {
   id: 'institution-id',
+  facultyCount: 0,
   name: 'Craftyverse University',
   type: 'university',
   location: {
@@ -261,6 +262,63 @@ describe('createInstitutionOnboardingService', () => {
       vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(failure)
 
       await expect(service.listFaculties(args)).rejects.toBe(failure)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('updateInstitution', () => {
+    const args = {
+      param: { institutionId: 'institution-id' },
+      body: { name: 'Updated University', website: 'https://updated.test' },
+    } satisfies Parameters<typeof service.updateInstitution>[0]
+    const response: CoreTypes.institution.UpdateInstitutionReply = { ...institution, ...args.body }
+
+    it('patches the institution with the update body and returns the response unchanged', async () => {
+      const patch = vi.spyOn(coreApiHttpClient, 'patch').mockResolvedValue(response)
+
+      await expect(service.updateInstitution(args)).resolves.toBe(response)
+      expect(patch).toHaveBeenCalledExactlyOnceWith('/institution/institution-id', args.body)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it('forwards a partial update without adding omitted fields', async () => {
+      const body = { name: 'Renamed University' } satisfies CoreTypes.institution.UpdateInstitutionRequest
+      const partialResponse: CoreTypes.institution.UpdateInstitutionReply = { ...institution, ...body }
+      const patch = vi.spyOn(coreApiHttpClient, 'patch').mockResolvedValue(partialResponse)
+
+      await expect(service.updateInstitution({ ...args, body })).resolves.toBe(partialResponse)
+      expect(patch).toHaveBeenCalledExactlyOnceWith('/institution/institution-id', body)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it('encodes reserved characters in the institution path parameter', async () => {
+      const patch = vi.spyOn(coreApiHttpClient, 'patch').mockResolvedValue(response)
+
+      await expect(
+        service.updateInstitution({ ...args, param: { institutionId: 'institution/a b?c#d%é' } }),
+      ).resolves.toBe(response)
+      expect(patch).toHaveBeenCalledExactlyOnceWith('/institution/institution%2Fa%20b%3Fc%23d%25%C3%A9', args.body)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      upstreamError(404, { code: 'INSTITUTION_NOT_FOUND', message: 'Institution not found' }),
+      upstreamError(409, { code: 'INSTITUTION_DOMAIN_CONFLICT', message: 'An institution already uses this domain' }),
+      upstreamError(503, { message: 'Database unavailable' }),
+      new Error('Connection failed'),
+    ])('logs and preserves Error failures: %s', async (error) => {
+      vi.spyOn(coreApiHttpClient, 'patch').mockRejectedValue(error)
+
+      await expect(service.updateInstitution(args)).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledOnce()
+      expect(logger.error).toHaveBeenCalledWith({ err: error }, 'Core API request failed')
+    })
+
+    it('rethrows non-Error failures without logging them', async () => {
+      const failure = { reason: 'unexpected failure' }
+      vi.spyOn(coreApiHttpClient, 'patch').mockRejectedValue(failure)
+
+      await expect(service.updateInstitution(args)).rejects.toBe(failure)
       expect(logger.error).not.toHaveBeenCalled()
     })
   })

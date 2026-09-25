@@ -16,6 +16,10 @@ import {
   retrieveInstitutionController,
   RetrieveInstitutionRouteOptions,
 } from './controllers/retrieve-institutiton/retrieve-institution.controller'
+import {
+  updateInstitutionController,
+  UpdateInstitutionRouteOptions,
+} from './controllers/update-institution/update-institution.controller'
 
 export const institutionOnboardingRoutes = (fastify: FastifyInstance) => {
   fastify.post('/', CreateInstitutionRouteOptions, createInstitutionController)
@@ -23,6 +27,7 @@ export const institutionOnboardingRoutes = (fastify: FastifyInstance) => {
   fastify.post('/create-faculty', CreateFacultyRouteOptions, createFacultyController)
   fastify.get('/:institutionId', RetrieveInstitutionRouteOptions, retrieveInstitutionController)
   fastify.get('/faculty/:institutionId', ListFacultyRouteOptions, listFacultyController)
+  fastify.patch('/institution/:institutionId', UpdateInstitutionRouteOptions, updateInstitutionController)
 }
 
 export default async function (fastify: FastifyInstance) {

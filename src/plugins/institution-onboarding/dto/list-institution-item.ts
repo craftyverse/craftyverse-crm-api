@@ -13,6 +13,7 @@ export const transformInstitutionItem = (args: {
     ...(args.institution.brandImageAssetId !== undefined
       ? { InstitutionImageAssetId: args.institution.brandImageAssetId }
       : {}),
+    ...(args.institution.logoAssetId !== undefined ? { logoAssetId: args.institution.logoAssetId } : {}),
     location: {
       city: args.institution.location.city,
       state: args.institution.location.state,

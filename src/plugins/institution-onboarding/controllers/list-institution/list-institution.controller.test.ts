@@ -32,6 +32,7 @@ describe('listInstitutionController', () => {
     name: 'Craftyverse University',
     type: 'university',
     status: 'active',
+    facultyCount: 3,
     website: 'https://craftyverse.test',
     location: {
       id: 'location-id',
@@ -66,7 +67,11 @@ describe('listInstitutionController', () => {
     const { listInstitution, institutionOnboarding, request, reply, invoke } = setup()
     const response: CoreTypes.institution.ListInstitutionResponse = {
       data: [
-        { ...institution, brandImageAssetId: 'brand-image-id' },
+        {
+          ...institution,
+          brandImageAssetId: 'brand-image-id',
+          logoAssetId: 'http://localhost:4566/craftyverse-assets/documents/user/logos/logo.png',
+        },
         { ...institution, id: 'second-institution-id', name: 'Second University' },
       ],
       pagination,
@@ -84,8 +89,10 @@ describe('listInstitutionController', () => {
           name: 'Craftyverse University',
           type: 'university',
           InstitutionImageAssetId: 'brand-image-id',
+          logoAssetId: 'http://localhost:4566/craftyverse-assets/documents/user/logos/logo.png',
           location: { city: 'Sydney', state: 'NSW' },
           courseCount: 0,
+          facultyCount: 3,
           resourceCount: 0,
           edititedAdmins: [],
           status: 'active',
@@ -96,6 +103,7 @@ describe('listInstitutionController', () => {
           type: 'university',
           location: { city: 'Sydney', state: 'NSW' },
           courseCount: 0,
+          facultyCount: 3,
           resourceCount: 0,
           edititedAdmins: [],
           status: 'active',
@@ -104,6 +112,7 @@ describe('listInstitutionController', () => {
       pagination,
     })
     expect(reply.send.mock.calls[0]?.[0].data[1]).not.toHaveProperty('InstitutionImageAssetId')
+    expect(reply.send.mock.calls[0]?.[0].data[1]).not.toHaveProperty('logoAssetId')
     expect(reply.send.mock.calls[0]?.[0].pagination).toBe(pagination)
     expect(request.log.error).not.toHaveBeenCalled()
   })

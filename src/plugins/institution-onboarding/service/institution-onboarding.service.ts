@@ -3,6 +3,7 @@ import { createCoreApiRequest } from '@/lib/http/utils/core-api-request'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 
+/** Core API operations for onboarding institutions and managing their faculties. */
 export interface InstitutionOnboardingServiceType {
   /**
    * Creates an institution associated with an existing location through the Core API.
@@ -82,13 +83,28 @@ export interface InstitutionOnboardingServiceType {
     param: CoreTypes.faculty.ListFacultyParam
     queryString: CoreTypes.faculty.ListFacultyQueryString
   }) => Promise<CoreTypes.faculty.ListFacultyReply>
+
+  /**
+   * Sends an institution update request through the Core API.
+   *
+   * @param args - Institution lookup parameters and update details.
+   * @param args.param - Institution lookup parameters used to build the request URL.
+   * @param args.param.institutionId - Identifier of the institution to update.
+   * @param args.body - Institution update details forwarded to the Core API.
+   * @returns The institution update reply returned by the Core API, without transformation.
+   * @throws Propagates Core API request failures unchanged; Error instances are logged.
+   */
+  updateInstitution: (args: {
+    param: CoreTypes.institution.UpdateInstitutionParam
+    body: CoreTypes.institution.UpdateInstitutionRequest
+  }) => Promise<CoreTypes.institution.UpdateInstitutionReply>
 }
 
 /**
  * Creates an institution onboarding service backed by the shared Core API HTTP client.
  *
  * @param logger - Logger used to record Core API request failures that are Error instances.
- * @returns Methods for creating, listing, and retrieving institutions and creating and listing faculties.
+ * @returns Methods for creating, listing, retrieving, and updating institutions and creating and listing faculties.
  */
 export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) => {
   const callCoreApi = createCoreApiRequest(logger)
@@ -142,13 +158,26 @@ export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) =>
       ),
     )
 
+  const updateInstitution: InstitutionOnboardingServiceType['updateInstitution'] = async (args: {
+    param: CoreTypes.institution.UpdateInstitutionParam
+    body: CoreTypes.institution.UpdateInstitutionRequest
+  }) =>
+    callCoreApi(() =>
+      coreApiHttpClient.patch<
+        CoreTypes.institution.UpdateInstitutionRequest,
+        CoreTypes.institution.UpdateInstitutionReply
+      >(`/institution/${encodeURIComponent(args.param.institutionId)}`, args.body),
+    )
+
   return {
     createInstitution,
     listInstitution,
     createFaculty,
     retrieveInstitution,
     listFaculties,
+    updateInstitution,
   }
 }
 
+/** Service instance returned by the institution onboarding service factory. */
 export type InstitutionOnboardingService = ReturnType<typeof createInstitutionOnboardingService>
