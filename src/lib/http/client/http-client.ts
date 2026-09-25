@@ -13,7 +13,10 @@ export type HttpClientOptions = {
   timeoutMs?: number
 }
 
-export type HttpClientRequestOptions = Pick<AxiosRequestConfig, 'headers' | 'params' | 'signal'>
+export type HttpClientRequestOptions = Pick<
+  AxiosRequestConfig,
+  'headers' | 'maxBodyLength' | 'maxContentLength' | 'params' | 'signal' | 'timeout'
+>
 
 export class HttpClientError extends Error {
   readonly code: string | undefined

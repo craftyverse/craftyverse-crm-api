@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@craftyverse/types':
-        specifier: ^0.2.12
-        version: 0.2.12
+        specifier: ^0.2.20
+        version: 0.2.20
       '@fastify/autoload':
         specifier: ^6.3.1
         version: 6.4.0
@@ -20,6 +20,9 @@ importers:
       '@fastify/cors':
         specifier: ^11.2.0
         version: 11.3.0
+      '@fastify/multipart':
+        specifier: ^10.1.2
+        version: 10.1.2
       '@sinclair/typebox':
         specifier: ^0.34.49
         version: 0.34.52
@@ -35,6 +38,9 @@ importers:
       fastify:
         specifier: ^5.8.5
         version: 5.10.0
+      form-data:
+        specifier: ^4.0.6
+        version: 4.0.6
       http-errors:
         specifier: ^2.0.1
         version: 2.0.1
@@ -175,8 +181,8 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@craftyverse/types@0.2.12':
-    resolution: {integrity: sha512-y4FG5qI+PJDcA0Zt0+4zvHpXMWBu/b6W4PLweME4Cv+3oyUOzFjcQyfkSO2nPBVCBO/4EPBNiOhRKgzUwLg87Q==}
+  '@craftyverse/types@0.2.20':
+    resolution: {integrity: sha512-hZxzxZX3L/p7PiaREyS9DJ32Oyci+3IC+OdDujqaIHvzFyrbNxUHxsoy4cA/ng2BuXqTVqO+YA8Y7WljK12Ong==}
 
   '@emnapi/core@1.11.1':
     resolution: {integrity: sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==}
@@ -391,11 +397,17 @@ packages:
   '@fastify/autoload@6.4.0':
     resolution: {integrity: sha512-aUuu8Owoye+cypaveiOrizbKgQEx125kbLgHtPdiOMpJdhNVGG0hkytj0eDvlqp0MKx8dkIAqNqzOi8oSj22jw==}
 
+  '@fastify/busboy@3.2.2':
+    resolution: {integrity: sha512-yXSS27qPExaXeuLvMRMXOLtpipzfQYNjG3FkunDWKGfMYjKuhFXko9CVzqxm8jcF+lmtS9Fd89QNdh9XDjnbNg==}
+
   '@fastify/cookie@11.1.2':
     resolution: {integrity: sha512-Dtrpk/YOGUsbRMvP/8ZqPpwnMRv0qSqodFdoQ2B589Obc7jw4s4Qla+cV72Bsm7WsZJnqlYFX/i7uSBq0xzg6g==}
 
   '@fastify/cors@11.3.0':
     resolution: {integrity: sha512-ggQGua+xHv1MvePbPr0v//xLYEsCXbWspquXCJS9Ot5YoRXq8J8ZWzHnxDBVnbtXosvistXo6LtNzOJswf64Fw==}
+
+  '@fastify/deepmerge@3.2.1':
+    resolution: {integrity: sha512-N5Oqvltoa2r9z1tbx4xjky0oRR60v+T47Ic4J1ukoVQcptLOrIdRnCSdTGmOmajZuHVKlTnfcmrjyqsGEW1ztA==}
 
   '@fastify/error@4.2.0':
     resolution: {integrity: sha512-RSo3sVDXfHskiBZKBPRgnQTtIqpi/7zhJOEmAxCiBcM7d0uwdGdxLlsCaLzGs8v8NnxIRlfG0N51p5yFaOentQ==}
@@ -408,6 +420,9 @@ packages:
 
   '@fastify/merge-json-schemas@0.2.1':
     resolution: {integrity: sha512-OA3KGBCy6KtIvLf8DINC5880o5iBlDX4SxzLQS8HorJAbqluzLRn80UXU0bxZn7UOFhFgpRJDasfwn9nG4FG4A==}
+
+  '@fastify/multipart@10.1.2':
+    resolution: {integrity: sha512-WHsqW5ffDXCbXXtdBQDryxu58fQvFPVGh4E4MlCO6hwCLNm0lYTCS6GKXUw2P64REDoECUNpMVvtMMstdIyBjQ==}
 
   '@fastify/proxy-addr@5.1.0':
     resolution: {integrity: sha512-INS+6gh91cLUjB+PVHfu1UqcB76Sqtpyp7bnL+FYojhjygvOPA9ctiD/JDKsyD9Xgu4hUhCSJBPig/w7duNajw==}
@@ -1994,7 +2009,7 @@ snapshots:
   '@bcoe/v8-coverage@1.0.2':
     optional: true
 
-  '@craftyverse/types@0.2.12':
+  '@craftyverse/types@0.2.20':
     dependencies:
       '@sinclair/typebox': 0.34.52
 
@@ -2136,6 +2151,8 @@ snapshots:
 
   '@fastify/autoload@6.4.0': {}
 
+  '@fastify/busboy@3.2.2': {}
+
   '@fastify/cookie@11.1.2':
     dependencies:
       cookie: 2.0.1
@@ -2145,6 +2162,8 @@ snapshots:
     dependencies:
       fastify-plugin: 6.0.0
       toad-cache: 3.7.4
+
+  '@fastify/deepmerge@3.2.1': {}
 
   '@fastify/error@4.2.0': {}
 
@@ -2157,6 +2176,14 @@ snapshots:
   '@fastify/merge-json-schemas@0.2.1':
     dependencies:
       dequal: 2.0.3
+
+  '@fastify/multipart@10.1.2':
+    dependencies:
+      '@fastify/busboy': 3.2.2
+      '@fastify/deepmerge': 3.2.1
+      '@fastify/error': 4.2.0
+      fastify-plugin: 6.0.0
+      secure-json-parse: 4.1.0
 
   '@fastify/proxy-addr@5.1.0':
     dependencies:

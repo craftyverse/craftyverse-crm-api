@@ -1,9 +1,11 @@
 import { sharedErrorHandler, sharedNotFoundHandler } from '@/lib/http/error/error-handler'
 import { registerAccessTokenHook } from '@/plugins/auth/hooks/require-access-token'
+import { maxDocumentUploadBytes } from '@/plugins/document-uploader/limits'
 import { resolveCreateAppOptions, type CreateAppOptions } from '@/types/app'
 import AutoLoad from '@fastify/autoload'
 import fastifyCookie from '@fastify/cookie'
 import cors from '@fastify/cors'
+import fastifyMultipart from '@fastify/multipart'
 import fastify from 'fastify'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,6 +38,12 @@ export const createApp = async (options: CreateAppOptions = {}) => {
   })
 
   app.register(fastifyCookie)
+  app.register(fastifyMultipart, {
+    limits: {
+      files: 1,
+      fileSize: maxDocumentUploadBytes,
+    },
+  })
   app.decorate('services', services)
 
   registerAccessTokenHook(app)
