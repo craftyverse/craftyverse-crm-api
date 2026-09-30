@@ -30,7 +30,7 @@ export const listFacultyController = async (
   }>,
   reply: FastifyReply,
 ) => {
-  const institutionOnboardingService = request.server.services.institutionOnboarding(request.log)
+  const facultyService = request.server.services.faculty(request.log)
   const { institutionId } = request.params
 
   if (!institutionId) {
@@ -39,7 +39,7 @@ export const listFacultyController = async (
     throw createHttpError.BadRequest(message)
   }
 
-  const facultyListResponse = await institutionOnboardingService.listFaculties({
+  const facultyListResponse = await facultyService.listFaculties({
     param: request.params,
     queryString: request.query,
   })

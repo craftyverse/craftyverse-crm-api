@@ -3,7 +3,7 @@ import { createCoreApiRequest } from '@/lib/http/utils/core-api-request'
 import type { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 
-/** Core API operations for onboarding institutions and managing their faculties. */
+/** Core API operations for onboarding institutions. */
 export interface InstitutionOnboardingServiceType {
   /**
    * Creates an institution associated with an existing location through the Core API.
@@ -40,22 +40,6 @@ export interface InstitutionOnboardingServiceType {
   ) => Promise<CoreTypes.institution.ListInstitutionResponse>
 
   /**
-   * Creates a faculty associated with an institution through the Core API.
-   *
-   * @param params - Faculty details forwarded to the Core API.
-   * @param params.institutionId - Identifier of the institution the faculty belongs to.
-   * @param params.createdById - Identifier of the user creating the faculty.
-   * @param params.type - Faculty category.
-   * @param params.name - Display name of the faculty.
-   * @param params.code - Faculty code.
-   * @param params.status - Current lifecycle status of the faculty.
-   * @param params.description - Description of the faculty, when available.
-   * @returns The created faculty returned by the Core API, without transformation.
-   * @throws Propagates Core API request failures unchanged; Error instances are logged.
-   */
-  createFaculty: (params: CoreTypes.faculty.CreateFacultyRequest) => Promise<CoreTypes.faculty.CreateFacultyReply>
-
-  /**
    * Retrieves an institution by its identifier through the Core API.
    *
    * @param Param - Institution lookup parameters forwarded to the Core API.
@@ -66,23 +50,6 @@ export interface InstitutionOnboardingServiceType {
   retrieveInstitution: (
     Param: CoreTypes.institution.RetrieveInstitutionParam,
   ) => Promise<CoreTypes.institution.RetrieveInstitutionReply>
-
-  /**
-   * Lists faculties associated with an institution through the Core API.
-   *
-   * @param args - Institution lookup and pagination options.
-   * @param args.param - Institution lookup parameters forwarded to the Core API.
-   * @param args.param.institutionId - Identifier of the institution whose faculties to list.
-   * @param args.queryString - Pagination options forwarded to the Core API.
-   * @param args.queryString.page - Requested page number, when provided.
-   * @param args.queryString.pageSize - Number of faculties per page, when provided.
-   * @returns Faculty data and pagination metadata returned by the Core API, without transformation.
-   * @throws Propagates Core API request failures unchanged; Error instances are logged.
-   */
-  listFaculties: (args: {
-    param: CoreTypes.faculty.ListFacultyParam
-    queryString: CoreTypes.faculty.ListFacultyQueryString
-  }) => Promise<CoreTypes.faculty.ListFacultyReply>
 
   /**
    * Sends an institution update request through the Core API.
@@ -104,7 +71,7 @@ export interface InstitutionOnboardingServiceType {
  * Creates an institution onboarding service backed by the shared Core API HTTP client.
  *
  * @param logger - Logger used to record Core API request failures that are Error instances.
- * @returns Methods for creating, listing, retrieving, and updating institutions and creating and listing faculties.
+ * @returns Methods for creating, listing, retrieving, and updating institutions.
  */
 export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) => {
   const callCoreApi = createCoreApiRequest(logger)
@@ -128,33 +95,12 @@ export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) =>
       }),
     )
 
-  const createFaculty: InstitutionOnboardingServiceType['createFaculty'] = async (
-    request: CoreTypes.faculty.CreateFacultyRequest,
-  ) =>
-    callCoreApi(() =>
-      coreApiHttpClient.post<CoreTypes.faculty.CreateFacultyRequest, CoreTypes.faculty.CreateFacultyReply>(
-        '/faculty',
-        request,
-      ),
-    )
-
   const retrieveInstitution: InstitutionOnboardingServiceType['retrieveInstitution'] = async (
     param: CoreTypes.institution.RetrieveInstitutionParam,
   ) =>
     callCoreApi(() =>
       coreApiHttpClient.get<CoreTypes.institution.RetrieveInstitutionReply>(
         `/institution/${encodeURIComponent(param.institutionId)}`,
-      ),
-    )
-
-  const listFaculties: InstitutionOnboardingServiceType['listFaculties'] = async (args: {
-    param: CoreTypes.faculty.ListFacultyParam
-    queryString: CoreTypes.faculty.ListFacultyQueryString
-  }) =>
-    callCoreApi(() =>
-      coreApiHttpClient.get<CoreTypes.faculty.ListFacultyReply>(
-        `/faculty/${encodeURIComponent(args.param.institutionId)}`,
-        { params: args.queryString },
       ),
     )
 
@@ -172,9 +118,7 @@ export const createInstitutionOnboardingService = (logger: FastifyBaseLogger) =>
   return {
     createInstitution,
     listInstitution,
-    createFaculty,
     retrieveInstitution,
-    listFaculties,
     updateInstitution,
   }
 }

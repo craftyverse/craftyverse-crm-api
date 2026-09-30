@@ -28,25 +28,22 @@ describe('listFacultyController', () => {
 
   const setup = (params: Record<string, string> = { institutionId: 'institution-id' }, query = {}) => {
     const listFaculties = vi.fn()
-    const institutionOnboarding = vi.fn().mockReturnValue({ listFaculties })
+    const faculty = vi.fn().mockReturnValue({ listFaculties })
     const log = { error: vi.fn() }
-    const request = { params, query, log, server: { services: { institutionOnboarding } } }
+    const request = { params, query, log, server: { services: { faculty } } }
     const reply = { status: vi.fn().mockReturnThis(), send: vi.fn().mockReturnThis() }
     const invoke = () =>
       listFacultyController(
         request as unknown as Parameters<typeof listFacultyController>[0],
         reply as unknown as Parameters<typeof listFacultyController>[1],
       )
-    return { listFaculties, institutionOnboarding, request, reply, invoke }
+    return { listFaculties, faculty, request, reply, invoke }
   }
 
   it.each([{}, { page: 2 }, { pageSize: 25 }, { page: 2, pageSize: 25 }])(
     'forwards pagination %j and maps every faculty to its public fields',
     async (query) => {
-      const { listFaculties, institutionOnboarding, request, reply, invoke } = setup(
-        { institutionId: 'institution-id' },
-        query,
-      )
+      const { listFaculties, faculty, request, reply, invoke } = setup({ institutionId: 'institution-id' }, query)
       listFaculties.mockResolvedValue({
         data: [
           { id: 'faculty-1', name: 'Engineering', code: 'ENG', description: 'Engineering programs', createdBy: {} },
@@ -57,7 +54,7 @@ describe('listFacultyController', () => {
       })
 
       await expect(invoke()).resolves.toBe(reply)
-      expect(institutionOnboarding).toHaveBeenCalledExactlyOnceWith(request.log)
+      expect(faculty).toHaveBeenCalledExactlyOnceWith(request.log)
       expect(listFaculties).toHaveBeenCalledExactlyOnceWith({ param: request.params, queryString: query })
       expect(reply.status).toHaveBeenCalledExactlyOnceWith(200)
       expect(reply.send).toHaveBeenCalledExactlyOnceWith({
@@ -120,11 +117,11 @@ describe('GET /institution-onboarding/faculty/:institutionId', () => {
     { name: 'invalid page size', query: '?page=1&pageSize=invalid', cookie: 'access_token=valid', status: 400 },
   ])('rejects $name before resolving the service', async ({ query, cookie, status }) => {
     const listFaculties = vi.fn()
-    const institutionOnboarding = vi.fn().mockReturnValue({ listFaculties })
+    const faculty = vi.fn().mockReturnValue({ listFaculties })
     const app = await createApp({
       logger: false,
       services: {
-        institutionOnboarding,
+        faculty,
         auth: vi.fn().mockReturnValue({ verifyAccessToken: vi.fn().mockResolvedValue({ sub: 'auth0|admin' }) }),
       },
     })
@@ -138,7 +135,7 @@ describe('GET /institution-onboarding/faculty/:institutionId', () => {
 
       expect(response.statusCode).toBe(status)
       expect(response.json().code).toBe(status === 401 ? 'UNAUTHORIZED' : 'VALIDATION_ERROR')
-      expect(institutionOnboarding).not.toHaveBeenCalled()
+      expect(faculty).not.toHaveBeenCalled()
       expect(listFaculties).not.toHaveBeenCalled()
     } finally {
       await app.close()
@@ -155,7 +152,7 @@ describe('GET /institution-onboarding/faculty/:institutionId', () => {
     const app = await createApp({
       logger: false,
       services: {
-        institutionOnboarding: vi.fn().mockReturnValue({ listFaculties }),
+        faculty: vi.fn().mockReturnValue({ listFaculties }),
         auth: vi.fn().mockReturnValue({
           verifyAccessToken: vi.fn().mockResolvedValue({ sub: 'auth0|platform-admin' }),
         }),
