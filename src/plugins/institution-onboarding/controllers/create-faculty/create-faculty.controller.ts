@@ -27,7 +27,7 @@ export const createFacultyController = async (
   }>,
   reply: FastifyReply,
 ) => {
-  const institutionOnboardingService = request.server.services.institutionOnboarding(request.log)
+  const facultyService = request.server.services.faculty(request.log)
   const requestBody = request.body
   const defaultType = 'faculty'
   const defaultStatus = 'pending_review'
@@ -38,7 +38,7 @@ export const createFacultyController = async (
     status: defaultStatus as CommonTypes.FacultyStatus,
   }
 
-  const createdFaculty = await institutionOnboardingService.createFaculty(payload)
+  const createdFaculty = await facultyService.createFaculty(payload)
 
   const response = transformFacultyItem(createdFaculty)
 
