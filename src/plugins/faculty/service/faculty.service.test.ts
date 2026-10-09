@@ -130,7 +130,7 @@ describe('createFacultyService', () => {
       const get = vi.spyOn(coreApiHttpClient, 'get').mockResolvedValue(response)
 
       await expect(service.listFaculties(args)).resolves.toBe(response)
-      expect(get).toHaveBeenCalledExactlyOnceWith('/faculty/institution-id', { params: args.queryString })
+      expect(get).toHaveBeenCalledExactlyOnceWith('/faculty/institution/institution-id', { params: args.queryString })
       expect(logger.error).not.toHaveBeenCalled()
     })
 
@@ -144,7 +144,7 @@ describe('createFacultyService', () => {
       await expect(service.listFaculties({ ...args, param: { institutionId: 'institution/a b?c#d%é' } })).resolves.toBe(
         response,
       )
-      expect(get).toHaveBeenCalledExactlyOnceWith('/faculty/institution%2Fa%20b%3Fc%23d%25%C3%A9', {
+      expect(get).toHaveBeenCalledExactlyOnceWith('/faculty/institution/institution%2Fa%20b%3Fc%23d%25%C3%A9', {
         params: args.queryString,
       })
       expect(logger.error).not.toHaveBeenCalled()
@@ -160,7 +160,7 @@ describe('createFacultyService', () => {
         const get = vi.spyOn(coreApiHttpClient, 'get').mockResolvedValue(response)
 
         await expect(service.listFaculties({ ...args, queryString })).resolves.toBe(response)
-        expect(get).toHaveBeenCalledExactlyOnceWith('/faculty/institution-id', { params: queryString })
+        expect(get).toHaveBeenCalledExactlyOnceWith('/faculty/institution/institution-id', { params: queryString })
         expect(logger.error).not.toHaveBeenCalled()
       },
     )
@@ -182,6 +182,28 @@ describe('createFacultyService', () => {
 
       await expect(service.listFaculties(args)).rejects.toBe(failure)
       expect(logger.error).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('retrieveFaculty', () => {
+    it.each([
+      ['faculty-id', '/faculty/faculty-id'],
+      ['faculty/a b?c#d%é', '/faculty/faculty%2Fa%20b%3Fc%23d%25%C3%A9'],
+    ])('retrieves faculty %s using an encoded path parameter', async (facultyId, path) => {
+      const response: CoreTypes.faculty.RetrieveFacultyReply = faculty
+      const get = vi.spyOn(coreApiHttpClient, 'get').mockResolvedValue(response)
+
+      await expect(service.retrieveFaculty({ facultyId })).resolves.toBe(response)
+      expect(get).toHaveBeenCalledExactlyOnceWith(path)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it('preserves and logs a Core API failure', async () => {
+      const error = upstreamError(404, { code: 'FACULTY_NOT_FOUND', message: 'Faculty not found' })
+      vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(error)
+
+      await expect(service.retrieveFaculty({ facultyId: 'faculty-id' })).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith({ err: error }, 'Core API request failed')
     })
   })
 

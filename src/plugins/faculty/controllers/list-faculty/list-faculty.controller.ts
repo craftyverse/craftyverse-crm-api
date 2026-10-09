@@ -2,7 +2,7 @@ import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
 import { CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import createHttpError from 'http-errors'
-import { transformFacultyItem } from '../../dto/faculty-item.dto'
+import { transformFacultyListItem } from '../../dto/faculty-item.dto'
 
 export const ListFacultySchema: RouteSchema = {
   description: 'List faculties with enriched data',
@@ -45,7 +45,9 @@ export const listFacultyController = async (
     },
   })
 
-  const response: CrmType.faculty.ListFacultyReply = facultyListResponse.data.map(transformFacultyItem)
+  const response: CrmType.faculty.ListFacultyReply = facultyListResponse.data.map((facultyItem) => {
+    return transformFacultyListItem(facultyItem)
+  })
 
   return reply.status(200).send(response)
 }
