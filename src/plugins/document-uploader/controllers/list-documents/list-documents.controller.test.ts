@@ -5,7 +5,10 @@ import { CommonTypes, CoreTypes, CrmType } from '@craftyverse/types'
 import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
 import createHttpError from 'http-errors'
-import { ListDocumentsRouteOptions, ListDocumentsSchema } from './list-documents.controller'
+import {
+  ListDocumentsRouteOptions,
+  ListDocumentsSchema,
+} from '@/plugins/document-uploader/controllers/list-documents/list-documents.controller'
 
 const requestBody = {
   userEmail: 'ada@example.com',

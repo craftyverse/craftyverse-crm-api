@@ -4,7 +4,7 @@ import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
 import { CommonTypes, CrmType } from '@craftyverse/types'
 import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
-import { LoginRouteOptions, LoginSchema } from './login.controller'
+import { LoginRouteOptions, LoginSchema } from '@/plugins/auth/controllers/login/login.controller'
 
 const user = {
   id: 'user-id',

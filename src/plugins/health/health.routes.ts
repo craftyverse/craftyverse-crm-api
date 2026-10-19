@@ -1,7 +1,7 @@
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
 import type { FastifyInstance } from 'fastify'
 
-import { healthController } from './controllers/health.controller.ts'
+import { healthController } from '@/plugins/health/controllers/health.controller'
 
 /**
  * Registers health check routes for the API.

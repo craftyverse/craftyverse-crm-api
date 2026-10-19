@@ -3,7 +3,10 @@ import type { CommonTypes, CoreTypes } from '@craftyverse/types'
 import FormData from 'form-data'
 import nock from 'nock'
 import { PassThrough, Readable } from 'node:stream'
-import { createDocumentUploaderService, documentUploadRequestTimeoutMs } from './document-uploader.service'
+import {
+  createDocumentUploaderService,
+  documentUploadRequestTimeoutMs,
+} from '@/plugins/document-uploader/service/document-uploader.service'
 
 const coreUser = {
   id: 'user-id',

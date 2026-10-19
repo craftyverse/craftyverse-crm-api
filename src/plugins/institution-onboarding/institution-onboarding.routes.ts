@@ -2,24 +2,27 @@ import type { FastifyInstance } from 'fastify'
 import {
   createFacultyController,
   CreateFacultyRouteOptions,
-} from './controllers/create-faculty/create-faculty.controller'
+} from '@/plugins/institution-onboarding/controllers/create-faculty/create-faculty.controller'
 import {
   createInstitutionController,
   CreateInstitutionRouteOptions,
-} from './controllers/create-institution/create-institution.controller'
-import { listFacultyController, ListFacultyRouteOptions } from './controllers/list-faculty/list-faculty.controller'
+} from '@/plugins/institution-onboarding/controllers/create-institution/create-institution.controller'
+import {
+  listFacultyController,
+  ListFacultyRouteOptions,
+} from '@/plugins/institution-onboarding/controllers/list-faculty/list-faculty.controller'
 import {
   listInstitutionController,
   ListInstitutionRouteOptions,
-} from './controllers/list-institution/list-institution.controller'
+} from '@/plugins/institution-onboarding/controllers/list-institution/list-institution.controller'
 import {
   retrieveInstitutionController,
   RetrieveInstitutionRouteOptions,
-} from './controllers/retrieve-institutiton/retrieve-institution.controller'
+} from '@/plugins/institution-onboarding/controllers/retrieve-institutiton/retrieve-institution.controller'
 import {
   updateInstitutionController,
   UpdateInstitutionRouteOptions,
-} from './controllers/update-institution/update-institution.controller'
+} from '@/plugins/institution-onboarding/controllers/update-institution/update-institution.controller'
 
 export const institutionOnboardingRoutes = (fastify: FastifyInstance) => {
   fastify.post('/', CreateInstitutionRouteOptions, createInstitutionController)

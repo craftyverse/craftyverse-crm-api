@@ -7,7 +7,7 @@ import {
   retrieveFacultyController,
   RetrieveFacultyRouteOptions,
   RetrieveFacultySchema,
-} from './retrieve-faculty.controller'
+} from '@/plugins/faculty/controllers/retrieve-faculty/retrieve-faculty.controller'
 
 const facultyResponse = {
   id: 'faculty-id',

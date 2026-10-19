@@ -5,7 +5,7 @@ import {
   listInstitutionController,
   ListInstitutionRouteOptions,
   ListInstitutionSchema,
-} from './list-institution.controller'
+} from '@/plugins/institution-onboarding/controllers/list-institution/list-institution.controller'
 
 describe('ListInstitutionSchema', () => {
   it('defines pagination and response schemas and requires authentication', () => {

@@ -1,4 +1,4 @@
-import { transformDocumentUser } from './document-user'
+import { transformDocumentUser } from '@/plugins/document-uploader/dto/document-user'
 
 describe('transformDocumentUser', () => {
   it('returns only fields exposed by the CRM current-user DTO', () => {

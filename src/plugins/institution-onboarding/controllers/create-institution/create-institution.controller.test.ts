@@ -5,7 +5,10 @@ import { CommonTypes, CrmType } from '@craftyverse/types'
 import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
 import createHttpError from 'http-errors'
-import { CreateInstitutionRouteOptions, CreateInstitutionSchema } from './create-institution.controller'
+import {
+  CreateInstitutionRouteOptions,
+  CreateInstitutionSchema,
+} from '@/plugins/institution-onboarding/controllers/create-institution/create-institution.controller'
 
 const requestBody = {
   name: 'Craftyverse University',
