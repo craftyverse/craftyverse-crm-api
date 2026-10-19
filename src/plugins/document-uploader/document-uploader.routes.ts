@@ -1,4 +1,3 @@
-import type { FastifyInstance } from 'fastify'
 import {
   listDocumentsController,
   ListDocumentsRouteOptions,
@@ -7,6 +6,7 @@ import {
   uploadDocumentController,
   UploadDocumentRouteOptions,
 } from '@/plugins/document-uploader/controllers/upload-document/upload-document.controller'
+import type { FastifyInstance } from 'fastify'
 
 export const documentUploaderRoutes = (fastify: FastifyInstance) => {
   fastify.post('/upload', UploadDocumentRouteOptions, uploadDocumentController)

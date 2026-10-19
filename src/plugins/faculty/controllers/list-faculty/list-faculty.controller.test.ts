@@ -1,11 +1,11 @@
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { CrmType } from '@craftyverse/types'
 import {
   listFacultyController,
   ListFacultyRouteOptions,
   ListFacultySchema,
 } from '@/plugins/faculty/controllers/list-faculty/list-faculty.controller'
+import { CrmType } from '@craftyverse/types'
 
 describe('ListFacultySchema', () => {
   it('defines the list-faculty route schema', () => {

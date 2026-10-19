@@ -1,4 +1,3 @@
-import type { FastifyInstance } from 'fastify'
 import {
   listFacultyController,
   ListFacultyRouteOptions,
@@ -15,6 +14,7 @@ import {
   updateFacultyController,
   UpdateFacultyRouteOptions,
 } from '@/plugins/faculty/controllers/update-faculty/update-faculty.controller'
+import type { FastifyInstance } from 'fastify'
 
 export const facultyRoutes = (fastify: FastifyInstance) => {
   fastify.get('/institution/:institutionId', ListFacultyRouteOptions, listFacultyController)

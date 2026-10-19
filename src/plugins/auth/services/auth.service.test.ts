@@ -1,7 +1,7 @@
 import { createHttpClient } from '@/lib/http/client/http-client'
 import type { CurrentActiveUserDto } from '@/plugins/auth/dto/current-active-user'
-import nock from 'nock'
 import { createAuthService } from '@/plugins/auth/services/auth.service'
+import nock from 'nock'
 
 describe('createAuthService', () => {
   afterEach(() => nock.cleanAll())

@@ -1,15 +1,15 @@
 import { createApp } from '@/app'
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { CommonTypes, CrmType } from '@craftyverse/types'
-import { Value } from '@sinclair/typebox/value'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import createHttpError from 'http-errors'
 import {
   createFacultyController,
   CreateFacultyRouteOptions,
   CreateFacultySchema,
 } from '@/plugins/institution-onboarding/controllers/create-faculty/create-faculty.controller'
+import { CommonTypes, CrmType } from '@craftyverse/types'
+import { Value } from '@sinclair/typebox/value'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import createHttpError from 'http-errors'
 
 const requestBody = {
   institutionId: 'institution-id',

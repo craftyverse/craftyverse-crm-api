@@ -1,8 +1,8 @@
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
+import { transformListFacultyItem } from '@/plugins/institution-onboarding/dto/list-faculty-item'
 import { CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import createHttpError from 'http-errors'
-import { transformListFacultyItem } from '@/plugins/institution-onboarding/dto/list-faculty-item'
 
 export const ListFacultySchema: RouteSchema = {
   description: 'List faculties',

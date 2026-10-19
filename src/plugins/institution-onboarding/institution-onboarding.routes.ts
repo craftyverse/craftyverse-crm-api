@@ -1,4 +1,3 @@
-import type { FastifyInstance } from 'fastify'
 import {
   createFacultyController,
   CreateFacultyRouteOptions,
@@ -23,6 +22,7 @@ import {
   updateInstitutionController,
   UpdateInstitutionRouteOptions,
 } from '@/plugins/institution-onboarding/controllers/update-institution/update-institution.controller'
+import type { FastifyInstance } from 'fastify'
 
 export const institutionOnboardingRoutes = (fastify: FastifyInstance) => {
   fastify.post('/', CreateInstitutionRouteOptions, createInstitutionController)

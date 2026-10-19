@@ -1,8 +1,8 @@
 import { createHttpClient } from '@/lib/http/client/http-client'
+import { createAuthService } from '@/plugins/auth/services/auth.service'
 import jwt from 'jsonwebtoken'
 import nock from 'nock'
 import { generateKeyPairSync } from 'node:crypto'
-import { createAuthService } from '@/plugins/auth/services/auth.service'
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const logger = { error: vi.fn() }

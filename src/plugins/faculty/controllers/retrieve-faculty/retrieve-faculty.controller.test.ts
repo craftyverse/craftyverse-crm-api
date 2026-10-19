@@ -1,13 +1,13 @@
 import { createApp } from '@/app'
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { CrmType } from '@craftyverse/types'
-import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   retrieveFacultyController,
   RetrieveFacultyRouteOptions,
   RetrieveFacultySchema,
 } from '@/plugins/faculty/controllers/retrieve-faculty/retrieve-faculty.controller'
+import { CrmType } from '@craftyverse/types'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 
 const facultyResponse = {
   id: 'faculty-id',

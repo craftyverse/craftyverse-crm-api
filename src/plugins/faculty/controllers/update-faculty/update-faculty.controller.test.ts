@@ -1,8 +1,8 @@
 import { createApp } from '@/app'
 import { HttpClientError } from '@/lib/http/client/http-client'
+import { updateFacultyController } from '@/plugins/faculty/controllers/update-faculty/update-faculty.controller'
 import type { CrmType } from '@craftyverse/types'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { updateFacultyController } from '@/plugins/faculty/controllers/update-faculty/update-faculty.controller'
 
 const body = {
   facultyId: 'faculty-id',

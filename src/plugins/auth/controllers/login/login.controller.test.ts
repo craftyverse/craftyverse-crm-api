@@ -1,10 +1,10 @@
 import { createApp } from '@/app'
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
+import { LoginRouteOptions, LoginSchema } from '@/plugins/auth/controllers/login/login.controller'
 import { CommonTypes, CrmType } from '@craftyverse/types'
 import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
-import { LoginRouteOptions, LoginSchema } from '@/plugins/auth/controllers/login/login.controller'
 
 const user = {
   id: 'user-id',
