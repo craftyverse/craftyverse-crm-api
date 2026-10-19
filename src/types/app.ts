@@ -9,6 +9,7 @@ import {
   createInstitutionOnboardingService,
   type InstitutionOnboardingService,
 } from '@/plugins/institution-onboarding/service/institution-onboarding.service'
+import { createSubjectService, type SubjectServiceType } from '@/plugins/subject/service/subject.service'
 import type { FastifyBaseLogger, FastifyServerOptions } from 'fastify'
 
 export type ServiceFactories = {
@@ -16,6 +17,7 @@ export type ServiceFactories = {
   documentUploader: (logger: FastifyBaseLogger) => DocumentUploaderService
   faculty: (logger: FastifyBaseLogger) => FacultyService
   institutionOnboarding: (logger: FastifyBaseLogger) => InstitutionOnboardingService
+  subject: (logger: FastifyBaseLogger) => SubjectServiceType
 }
 
 export type CreateAppOptions = FastifyServerOptions & {
@@ -34,6 +36,7 @@ export const resolveCreateAppOptions = (options: CreateAppOptions): ResolvedCrea
     documentUploader: (logger) => createDocumentUploaderService(logger),
     faculty: (logger) => createFacultyService(logger),
     institutionOnboarding: (logger) => createInstitutionOnboardingService(logger),
+    subject: (logger) => createSubjectService(logger),
     ...serviceOverrides,
   }
 

@@ -1,7 +1,7 @@
 import { HttpClientError } from '@/lib/http/client/http-client'
+import { getHttpClientErrorResponse, sharedErrorHandler, sharedNotFoundHandler } from '@/lib/http/error/error-handler'
 import fastify, { type FastifyInstance } from 'fastify'
 import createHttpError from 'http-errors'
-import { getHttpClientErrorResponse, sharedErrorHandler, sharedNotFoundHandler } from './error-handler'
 
 const upstreamError = (options: { code?: string; data?: unknown; status?: number } = {}) =>
   new HttpClientError({

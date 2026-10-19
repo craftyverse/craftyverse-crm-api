@@ -1,6 +1,10 @@
 import { config } from '@/config/env'
+import {
+  clearAccessTokenCookie,
+  getAccessTokenCookieName,
+  setAccessTokenCookie,
+} from '@/plugins/auth/utils/auth-cookies/auth-cookie'
 import type { FastifyReply } from 'fastify'
-import { clearAccessTokenCookie, getAccessTokenCookieName, setAccessTokenCookie } from './auth-cookie'
 
 const createReply = () => ({ clearCookie: vi.fn(), setCookie: vi.fn() }) as unknown as FastifyReply
 

@@ -1,11 +1,11 @@
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { CrmType, type CoreTypes } from '@craftyverse/types'
 import {
   listInstitutionController,
   ListInstitutionRouteOptions,
   ListInstitutionSchema,
-} from './list-institution.controller'
+} from '@/plugins/institution-onboarding/controllers/list-institution/list-institution.controller'
+import { CrmType, type CoreTypes } from '@craftyverse/types'
 
 describe('ListInstitutionSchema', () => {
   it('defines pagination and response schemas and requires authentication', () => {

@@ -1,13 +1,16 @@
 import { createApp } from '@/app'
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
+import {
+  UploadDocumentRouteOptions,
+  UploadDocumentSchema,
+} from '@/plugins/document-uploader/controllers/upload-document/upload-document.controller'
 import { CommonTypes, CoreTypes, CrmType } from '@craftyverse/types'
 import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance, InjectOptions } from 'fastify'
 import createHttpError from 'http-errors'
 import nock from 'nock'
 import type { Readable } from 'node:stream'
-import { UploadDocumentRouteOptions, UploadDocumentSchema } from './upload-document.controller'
 
 const uploadedDocument = {
   objectKey: 'documents/user-id/projects/2026/design.pdf',

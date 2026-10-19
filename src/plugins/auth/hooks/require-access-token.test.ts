@@ -1,7 +1,7 @@
+import { registerAccessTokenHook } from '@/plugins/auth/hooks/require-access-token'
 import cookie from '@fastify/cookie'
 import Fastify from 'fastify'
 import createError from 'http-errors'
-import { registerAccessTokenHook } from './require-access-token'
 
 describe('access token hook', () => {
   it.each([

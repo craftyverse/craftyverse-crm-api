@@ -1,4 +1,4 @@
-import { transformCurrentActiveUser } from './current-active-user'
+import { transformCurrentActiveUser } from '@/plugins/auth/dto/current-active-user'
 
 describe('transformCurrentActiveUser', () => {
   it('returns only fields exposed by the CRM current-user DTO', () => {

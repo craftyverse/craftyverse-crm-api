@@ -1,6 +1,6 @@
 import { coreApiHttpClient, HttpClientError } from '@/lib/http/client/http-client'
+import { createFacultyService } from '@/plugins/faculty/service/faculty.service'
 import type { CoreTypes } from '@craftyverse/types'
-import { createFacultyService } from './faculty.service'
 
 const institution = {
   id: 'institution-id',

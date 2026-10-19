@@ -1,8 +1,9 @@
 import { coreApiHttpClient } from '@/lib/http/client/http-client'
 import { createCoreApiRequest } from '@/lib/http/utils/core-api-request'
-import type { CoreTypes } from '@craftyverse/types'
+import { CoreTypes } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 
+/** Core API operations for creating, listing, updating, and retrieving faculties. */
 export interface FacultyServiceType {
   /**
    * Creates a faculty associated with an institution through the Core API.
@@ -48,7 +49,19 @@ export interface FacultyServiceType {
    */
   updateFaculty: (body: CoreTypes.faculty.UpdateFacultyRequest) => Promise<CoreTypes.faculty.UpdateFacultyReply>
 
+  /**
+   * Retrieves a faculty by its identifier through the Core API.
+   *
+   * @param param - Faculty lookup parameters used to build the request URL.
+   * @param param.facultyId - Identifier of the faculty to retrieve.
+   * @returns The faculty returned by the Core API, without transformation.
+   * @throws Propagates Core API request failures unchanged; Error instances are logged.
+   */
   retrieveFaculty: (param: CoreTypes.faculty.RetrieveFacultyParam) => Promise<CoreTypes.faculty.RetrieveFacultyReply>
+
+  retrieveFacultySummary: (
+    param: CoreTypes.faculty.RetrieveFacultySummaryParam,
+  ) => Promise<CoreTypes.faculty.RetrieveFacultySumaryReply>
 }
 
 /**
@@ -89,7 +102,14 @@ export const createFacultyService = (logger: FastifyBaseLogger) => {
       coreApiHttpClient.get<CoreTypes.faculty.RetrieveFacultyReply>(`/faculty/${encodeURIComponent(param.facultyId)}`),
     )
 
-  return { createFaculty, listFaculties, updateFaculty, retrieveFaculty }
+  const retrieveFacultySummary: FacultyServiceType['retrieveFacultySummary'] = async (param) =>
+    callCoreApi(() =>
+      coreApiHttpClient.get<CoreTypes.faculty.RetrieveFacultySumaryReply>(
+        `faculty/summary/${encodeURIComponent(param.facultyId)}`,
+      ),
+    )
+
+  return { createFaculty, listFaculties, updateFaculty, retrieveFaculty, retrieveFacultySummary }
 }
 
 /** Service instance returned by the faculty service factory. */

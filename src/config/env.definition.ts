@@ -1,4 +1,4 @@
-import type { ConfigType } from './env.types'
+import type { ConfigType } from '@/config/env.types'
 
 /**
  * Parses an optional port value from the environment.

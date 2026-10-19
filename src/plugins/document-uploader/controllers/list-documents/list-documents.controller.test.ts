@@ -1,11 +1,14 @@
 import { createApp } from '@/app'
 import { HttpClientError } from '@/lib/http/client/http-client'
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
+import {
+  ListDocumentsRouteOptions,
+  ListDocumentsSchema,
+} from '@/plugins/document-uploader/controllers/list-documents/list-documents.controller'
 import { CommonTypes, CoreTypes, CrmType } from '@craftyverse/types'
 import { Value } from '@sinclair/typebox/value'
 import type { FastifyInstance } from 'fastify'
 import createHttpError from 'http-errors'
-import { ListDocumentsRouteOptions, ListDocumentsSchema } from './list-documents.controller'
 
 const requestBody = {
   userEmail: 'ada@example.com',
