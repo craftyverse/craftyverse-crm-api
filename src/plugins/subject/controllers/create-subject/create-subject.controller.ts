@@ -1,5 +1,4 @@
 import { ApiErrorResponseSchemas } from '@/lib/http/error/error-response-schema'
-import { transformSubject } from '@/plugins/subject/dto/subject.dto'
 import { CrmType } from '@craftyverse/types'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import createHttpError from 'http-errors'
@@ -49,7 +48,15 @@ export const createSubjectController = async (
 
   const subjectResponse = await subjectService.createSubject(payload)
 
-  const response = transformSubject(subjectResponse)
+  if (!subjectResponse) {
+    const message = 'Failed to create subject'
+    request.log.error({ message })
+    throw createHttpError.BadRequest(message)
+  }
+
+  const response: CrmType.subject.CreateSubjectReply = {
+    message: 'Successfully created',
+  }
 
   return reply.status(200).send(response)
 }

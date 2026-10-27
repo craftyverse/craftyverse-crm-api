@@ -58,10 +58,6 @@ export interface FacultyServiceType {
    * @throws Propagates Core API request failures unchanged; Error instances are logged.
    */
   retrieveFaculty: (param: CoreTypes.faculty.RetrieveFacultyParam) => Promise<CoreTypes.faculty.RetrieveFacultyReply>
-
-  retrieveFacultySummary: (
-    param: CoreTypes.faculty.RetrieveFacultySummaryParam,
-  ) => Promise<CoreTypes.faculty.RetrieveFacultySumaryReply>
 }
 
 /**
@@ -102,14 +98,7 @@ export const createFacultyService = (logger: FastifyBaseLogger) => {
       coreApiHttpClient.get<CoreTypes.faculty.RetrieveFacultyReply>(`/faculty/${encodeURIComponent(param.facultyId)}`),
     )
 
-  const retrieveFacultySummary: FacultyServiceType['retrieveFacultySummary'] = async (param) =>
-    callCoreApi(() =>
-      coreApiHttpClient.get<CoreTypes.faculty.RetrieveFacultySumaryReply>(
-        `faculty/summary/${encodeURIComponent(param.facultyId)}`,
-      ),
-    )
-
-  return { createFaculty, listFaculties, updateFaculty, retrieveFaculty, retrieveFacultySummary }
+  return { createFaculty, listFaculties, updateFaculty, retrieveFaculty }
 }
 
 /** Service instance returned by the faculty service factory. */
