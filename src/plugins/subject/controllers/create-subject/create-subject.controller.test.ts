@@ -1,3 +1,4 @@
+import { createApp } from '@/app'
 import { createSubjectController } from './create-subject.controller'
 
 describe('createSubjectController', () => {
@@ -42,6 +43,45 @@ describe('createSubjectController', () => {
     expect(retrieveCurrentActiveUser).toHaveBeenCalledExactlyOnceWith('auth0|test-user')
     expect(createSubject).toHaveBeenCalledExactlyOnceWith({ body, createdBy: userId })
     expect(reply.status).toHaveBeenCalledWith(200)
+    expect(reply.send).toHaveBeenCalledExactlyOnceWith({ message: 'Successfully created' })
+  })
+
+  it('serializes the success message through the registered route schema', async () => {
+    const { userId, retrieveCurrentActiveUser, createSubject } = setup()
+    const app = await createApp({
+      logger: false,
+      services: {
+        auth: vi.fn().mockReturnValue({
+          verifyAccessToken: vi.fn().mockResolvedValue({ sub: 'auth0|test-user' }),
+          retrieveCurrentActiveUser,
+        }) as never,
+        subject: vi.fn().mockReturnValue({ createSubject }) as never,
+      },
+    })
+
+    try {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/subject',
+        headers: { cookie: 'access_token=valid-access-token' },
+        payload: body,
+      })
+
+      expect(response.statusCode).toBe(200)
+      expect(response.json()).toEqual({ message: 'Successfully created' })
+      expect(createSubject).toHaveBeenCalledExactlyOnceWith({ body, createdBy: userId })
+    } finally {
+      await app.close()
+    }
+  })
+
+  it('rejects an empty upstream response before sending success', async () => {
+    const { createSubject, reply, invoke } = setup()
+    createSubject.mockResolvedValue(undefined)
+
+    await expect(invoke()).rejects.toMatchObject({ statusCode: 400, message: 'Failed to create subject' })
+
+    expect(reply.send).not.toHaveBeenCalled()
   })
 
   it('does not create a subject if the user lookup fails', async () => {
