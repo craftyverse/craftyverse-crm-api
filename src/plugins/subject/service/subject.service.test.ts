@@ -18,6 +18,52 @@ describe('createSubjectService', () => {
 
   afterEach(() => vi.restoreAllMocks())
 
+  describe('retrieveSubject', () => {
+    it.each([
+      ['11111111-1111-4111-8111-111111111111', '/subject/11111111-1111-4111-8111-111111111111'],
+      ['subject/a b?c#d%é', '/subject/subject%2Fa%20b%3Fc%23d%25%C3%A9'],
+    ])('retrieves subject %s using an encoded path and returns the response unchanged', async (subjectId, path) => {
+      const response = { ...request.body, id: subjectId }
+      const get = vi.spyOn(coreApiHttpClient, 'get').mockResolvedValue(response)
+
+      await expect(service.retrieveSubject({ subjectId })).resolves.toBe(response)
+
+      expect(get).toHaveBeenCalledExactlyOnceWith(path)
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      new HttpClientError({
+        cause: new Error('upstream failure'),
+        data: { code: 'SUBJECT_NOT_FOUND', message: 'Subject not found' },
+        status: 404,
+        message: 'Core API request failed',
+      }),
+      new HttpClientError({
+        cause: new Error('upstream failure'),
+        data: { message: 'Unavailable' },
+        status: 503,
+        message: 'Core API request failed',
+      }),
+      new Error('Connection failed'),
+    ])('logs and preserves Core API Error failures: %s', async (error) => {
+      vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(error)
+
+      await expect(service.retrieveSubject({ subjectId: 'subject-id' })).rejects.toBe(error)
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith({ err: error }, 'Core API request failed')
+    })
+
+    it('rethrows non-Error failures without logging them', async () => {
+      const failure = { reason: 'unexpected failure' }
+      vi.spyOn(coreApiHttpClient, 'get').mockRejectedValue(failure)
+
+      await expect(service.retrieveSubject({ subjectId: 'subject-id' })).rejects.toBe(failure)
+
+      expect(logger.error).not.toHaveBeenCalled()
+    })
+  })
+
   describe('listSubjectByFaculty', () => {
     it.each([
       undefined,

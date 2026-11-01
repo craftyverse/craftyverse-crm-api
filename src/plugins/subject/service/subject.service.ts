@@ -3,12 +3,7 @@ import { createCoreApiRequest } from '@/lib/http/utils/core-api-request'
 import { CoreTypes, type CrmType } from '@craftyverse/types'
 import type { FastifyBaseLogger } from 'fastify'
 
-// Older Core response schemas omit this aggregate during serialization.
-export type FacultySubjectSearchReply = CoreTypes.subject.SearchSubjectReply & {
-  overallSummary: { collectionTotal?: number }
-}
-
-/** Core API operations for creating and searching subjects. */
+/** Core API operations for creating, searching, and retrieving subjects. */
 export interface SubjectServiceType {
   /**
    * Creates a subject through the Core API with the supplied creator ID.
@@ -32,8 +27,8 @@ export interface SubjectServiceType {
    * @throws Propagates Core API request failures unchanged; Error instances are logged.
    */
   listSubjectByInstitution: (args: {
-    institutionId: CrmType.subject.SearchSubjectQueryString['institutionId']
-    filters?: Omit<CrmType.subject.SearchSubjectQueryString, 'institutionId'>
+    institutionId: CoreTypes.subject.SearchSubjectQueryString['institutionId']
+    filters?: Omit<CoreTypes.subject.SearchSubjectQueryString, 'institutionId'>
   }) => Promise<CoreTypes.subject.SearchSubjectReply>
 
   /**
@@ -46,16 +41,26 @@ export interface SubjectServiceType {
    * @throws Propagates Core API request failures unchanged; Error instances are logged.
    */
   listSubjectByFaculty: (args: {
-    facultyId: NonNullable<CrmType.subject.SearchSubjectQueryString['facultyId']>
-    filters?: Omit<CrmType.subject.SearchSubjectQueryString, 'facultyId' | 'institutionId'>
-  }) => Promise<FacultySubjectSearchReply>
+    facultyId: NonNullable<CoreTypes.subject.SearchSubjectQueryString['facultyId']>
+    filters?: Omit<CoreTypes.subject.SearchSubjectQueryString, 'facultyId' | 'institutionId'>
+  }) => Promise<CoreTypes.subject.SearchSubjectReply>
+
+  /**
+   * Retrieves a subject through the Core API for the supplied subject ID.
+   *
+   * @param params - Parameters identifying the subject to retrieve.
+   * @param params.subjectId - Subject ID forwarded as a Core API query parameter.
+   * @returns The subject details returned by the Core API, without transformation.
+   * @throws Propagates Core API request failures unchanged; Error instances are logged.
+   */
+  retrieveSubject: (params: CoreTypes.subject.RetrieveSubjectParam) => Promise<CoreTypes.subject.RetireveSubjectReply>
 }
 
 /**
  * Creates a subject service backed by the shared Core API HTTP client.
  *
  * @param logger - Logger used to record Core API request failures that are Error instances.
- * @returns Operations for creating and searching subjects.
+ * @returns Operations for creating, searching, and retrieving subjects.
  */
 export const createSubjectService = (logger: FastifyBaseLogger) => {
   const callCoreApi = createCoreApiRequest(logger)
@@ -77,14 +82,20 @@ export const createSubjectService = (logger: FastifyBaseLogger) => {
 
   const listSubjectByFaculty: SubjectServiceType['listSubjectByFaculty'] = async (args) =>
     callCoreApi(() =>
-      coreApiHttpClient.get<FacultySubjectSearchReply>('/subject', {
+      coreApiHttpClient.get<CoreTypes.subject.SearchSubjectReply>('/subject', {
         params: { ...args.filters, facultyId: args.facultyId },
       }),
+    )
+
+  const retrieveSubject: SubjectServiceType['retrieveSubject'] = async (params) =>
+    callCoreApi(() =>
+      coreApiHttpClient.get<CoreTypes.subject.RetireveSubjectReply>(`/subject/${encodeURIComponent(params.subjectId)}`),
     )
 
   return {
     createSubject,
     listSubjectByInstitution,
     listSubjectByFaculty,
+    retrieveSubject,
   }
 }

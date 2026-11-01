@@ -1,7 +1,9 @@
-import type { FacultySubjectSearchReply } from '@/plugins/subject/service/subject.service'
+import type { CoreTypes, CrmType } from '@craftyverse/types'
 
 /** Maps Core search results to the public CRM subject cards and summary. */
-export const transformSearchSubjectReply = (result: FacultySubjectSearchReply) => {
+export const transformSearchSubjectReply = (
+  result: CoreTypes.subject.SearchSubjectReply,
+): CrmType.subject.ListSubjectByFacultyReply => {
   const { overallSummary, pagination } = result
 
   const totalResourcesCount = Object.values(overallSummary.byType).reduce((total, count) => total + count, 0)
